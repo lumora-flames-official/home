@@ -5,25 +5,30 @@
  * Run manually:  npx tsx scripts/generateCatalog.tsx
  * In CI:         triggered by catalog-export.yml on catalog.json / catalog-images changes.
  *
- * Layout: dark cover → collection divider → one product per page (light) → commission back.
- * Designed for import into Gamma / Canva for final PPTX production.
+ * Layout: dark cover → collection divider → one product per page (light) → bulk order → commission back.
+ *
+ * Fixes applied:
+ *   - WebP images converted to PNG via sharp before embedding (react-pdf only supports JPEG/PNG)
+ *   - Bullet character changed from U+25E6 to hyphen-minus (Helvetica WinAnsi safe)
+ *   - Empty collections (0 products) omitted entirely instead of rendering blank pages
+ *   - Bulk order banner added before commission page
  */
 
 import React from 'react';
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer';
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
+import sharp from 'sharp';
 import { fileURLToPath } from 'url';
 import { formatPrice } from '../src/lib/formatPrice.ts';
 import type { CatalogData, StoredProduct } from '../src/types/catalog.ts';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dir = dirname(__filename);
+const __fileUrl = fileURLToPath(import.meta.url);
+const __dir = dirname(__fileUrl);
 const ROOT = join(__dir, '..');
 const IMG_DIR = join(ROOT, 'src', 'data', 'catalog-images');
 const OUT_PATH = join(ROOT, 'public', 'catalog.pdf');
 
-// Inlined — contact.ts uses import.meta.env.DEV which does not exist in Node.
 const CONTACT = {
   whatsapp: '+91 98733 01173',
   instagram: '@lumora_flames',
@@ -58,27 +63,47 @@ const toTitle = (slug: string): string =>
 const imgPath = (categoryId: string, product: StoredProduct): string =>
   join(IMG_DIR, categoryId, product.image);
 
+/** WinAnsi-safe price: replaces ₹ (U+20B9) with ASCII "Rs." */
+const pdfPrice = (inr: number): string => formatPrice(inr).replace('₹', 'Rs.');
+
+/**
+ * Convert any image to a PNG data URI that react-pdf can embed.
+ * react-pdf/renderer v4 does not support WebP — only JPEG and PNG.
+ * JPEG files are returned as-is (data URI); WebP and others go through sharp.
+ */
+async function toEmbeddableDataUri(filePath: string): Promise<string | null> {
+  if (!existsSync(filePath)) return null;
+
+  const ext = filePath.split('.').pop()?.toLowerCase();
+  if (ext === 'jpg' || ext === 'jpeg') {
+    const buf = readFileSync(filePath);
+    return `data:image/jpeg;base64,${buf.toString('base64')}`;
+  }
+
+  const pngBuf = await sharp(filePath).png({ quality: 90 }).toBuffer();
+  return `data:image/png;base64,${pngBuf.toString('base64')}`;
+}
+
 // ─── Colour palette ───────────────────────────────────────────────────────────
 
 const C = {
   amber: '#F59E0B',
-  dark: '#1C1917', // stone-900 — dark pages
-  panel: '#292524', // stone-800 — content bg on dark pages
+  amberDark: '#D97706',
+  dark: '#1C1917',
+  panel: '#292524',
   white: '#FAFAF9',
-  body: '#292524', // product name, body text
-  muted: '#78716C', // SKU, sub-text
-  subtle: '#D6D3D1', // dividers
-  offwhite: '#F5F5F4', // product page background
-  stoneHdr: '#A8A29E', // muted headers on dark bg
+  body: '#292524',
+  muted: '#78716C',
+  subtle: '#D6D3D1',
+  offwhite: '#F5F5F4',
+  stoneHdr: '#A8A29E',
 } as const;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-// A4 landscape: 841.89 × 595.28 pt
-const IMG_COL_W = 442; // ~52 % of 842
+const IMG_COL_W = 442;
 
 const s = StyleSheet.create({
-  // ── Cover page ───────────────────────────────────────────────────────────────
   coverPage: {
     backgroundColor: C.dark,
     flexDirection: 'column',
@@ -116,7 +141,6 @@ const s = StyleSheet.create({
     marginTop: 30,
   },
 
-  // ── Collection divider ────────────────────────────────────────────────────────
   divPage: {
     backgroundColor: C.dark,
     flexDirection: 'column',
@@ -147,13 +171,10 @@ const s = StyleSheet.create({
   },
   divCount: { fontFamily: 'Helvetica', fontSize: 9, color: C.muted },
 
-  // ── Product page ──────────────────────────────────────────────────────────────
   productPage: {
     backgroundColor: C.offwhite,
     flexDirection: 'row',
   },
-
-  // Left image column
   imgCol: {
     width: IMG_COL_W,
     height: '100%',
@@ -176,8 +197,6 @@ const s = StyleSheet.create({
     fontSize: 9,
     color: C.muted,
   },
-
-  // Right content column
   contentCol: {
     flex: 1,
     flexDirection: 'column',
@@ -187,7 +206,6 @@ const s = StyleSheet.create({
     borderLeftWidth: 1,
     borderLeftColor: C.subtle,
   },
-
   eyebrow: {
     fontFamily: 'Helvetica-Bold',
     fontSize: 7,
@@ -234,8 +252,6 @@ const s = StyleSheet.create({
     backgroundColor: C.subtle,
     marginVertical: 18,
   },
-
-  // Footer
   footerSpacer: { flex: 1 },
   footerNote: {
     fontFamily: 'Helvetica',
@@ -251,7 +267,58 @@ const s = StyleSheet.create({
     letterSpacing: 0.4,
   },
 
-  // ── Commission back page ──────────────────────────────────────────────────────
+  // Bulk order page
+  bulkPage: {
+    backgroundColor: C.dark,
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 56,
+  },
+  bulkBadge: {
+    fontFamily: 'Helvetica-Bold',
+    fontSize: 9,
+    color: C.amber,
+    letterSpacing: 2,
+    marginBottom: 16,
+  },
+  bulkTitle: {
+    fontFamily: 'Helvetica-Bold',
+    fontSize: 36,
+    color: C.white,
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  bulkDiscount: {
+    fontFamily: 'Helvetica-Bold',
+    fontSize: 48,
+    color: C.amber,
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  bulkSub: {
+    fontFamily: 'Helvetica',
+    fontSize: 13,
+    color: C.stoneHdr,
+    marginBottom: 6,
+    textAlign: 'center',
+  },
+  bulkMoq: {
+    fontFamily: 'Helvetica-Bold',
+    fontSize: 11,
+    color: C.white,
+    marginBottom: 24,
+    textAlign: 'center',
+  },
+  bulkRule: { width: 56, height: 2, backgroundColor: C.amber, marginBottom: 20 },
+  bulkCta: {
+    fontFamily: 'Helvetica',
+    fontSize: 10,
+    color: C.stoneHdr,
+    textAlign: 'center',
+  },
+
+  // Commission back page
   backPage: {
     backgroundColor: C.dark,
     flexDirection: 'column',
@@ -315,11 +382,7 @@ const CollectionDividerPage: React.FC<{
     <Text style={s.divTitle}>{collection.title}</Text>
     <View style={s.divRule} />
     <Text style={s.divTagline}>{collection.tagline}</Text>
-    <Text style={s.divCount}>
-      {count > 0
-        ? `${count} ${count === 1 ? 'candle' : 'candles'} listed`
-        : 'Available on bespoke order'}
-    </Text>
+    <Text style={s.divCount}>{`${count} ${count === 1 ? 'candle' : 'candles'} listed`}</Text>
   </Page>
 );
 
@@ -328,69 +391,97 @@ const ProductPage: React.FC<{
   categoryId: string;
   categoryTitle: string;
   varietyName: string;
-}> = ({ product, categoryId, categoryTitle, varietyName }) => {
-  const src = imgPath(categoryId, product);
-  const hasImage = existsSync(src);
+  imageDataUri: string | null;
+}> = ({ product, categoryTitle, varietyName, imageDataUri }) => (
+  <Page size="A4" orientation="landscape" style={s.productPage}>
+    <View style={s.imgCol}>
+      {imageDataUri ? (
+        <Image src={imageDataUri} style={s.img} />
+      ) : (
+        <View style={s.imgPlaceholder}>
+          <Text style={s.imgPlaceholderText}>No image</Text>
+        </View>
+      )}
+    </View>
 
-  return (
-    <Page size="A4" orientation="landscape" style={s.productPage}>
-      {/* Left: product image */}
-      <View style={s.imgCol}>
-        {hasImage ? (
-          <Image src={src} style={s.img} />
-        ) : (
-          <View style={s.imgPlaceholder}>
-            <Text style={s.imgPlaceholderText}>No image</Text>
-          </View>
-        )}
-      </View>
+    <View style={s.contentCol}>
+      <Text style={s.eyebrow}>
+        {categoryTitle.toUpperCase()} {' - '} {varietyName.toUpperCase()}
+      </Text>
 
-      {/* Right: content */}
-      <View style={s.contentCol}>
-        <Text style={s.eyebrow}>
-          {categoryTitle.toUpperCase()} · {varietyName.toUpperCase()}
-        </Text>
+      <Text style={s.productName}>{product.name}</Text>
+      <Text style={s.price}>{pdfPrice(product.priceInr)}</Text>
+      <Text style={s.sku}>{product.sku}</Text>
 
-        <Text style={s.productName}>{product.name}</Text>
-        <Text style={s.price}>{formatPrice(product.priceInr)}</Text>
-        <Text style={s.sku}>{product.sku}</Text>
+      {product.fragrance.length > 0 && (
+        <>
+          <Text style={s.fragranceLabel}>FRAGRANCE</Text>
+          {product.fragrance.map((note, i) => (
+            <Text key={i} style={s.fragranceNote}>
+              {'- '}
+              {note}
+            </Text>
+          ))}
+        </>
+      )}
 
-        {product.fragrance.length > 0 && (
-          <>
-            <Text style={s.fragranceLabel}>FRAGRANCE</Text>
-            {product.fragrance.map((note, i) => (
-              <Text key={i} style={s.fragranceNote}>
-                ◦ {note}
-              </Text>
-            ))}
-          </>
-        )}
+      <View style={s.dividerLine} />
 
-        <View style={s.dividerLine} />
+      <View style={s.footerSpacer} />
+      <Text style={s.footerNote}>Poured to order. Quote the SKU when enquiring.</Text>
+      <Text style={s.footerSite}>{CONTACT.site}</Text>
+    </View>
+  </Page>
+);
 
-        {/* Footer */}
-        <View style={s.footerSpacer} />
-        <Text style={s.footerNote}>Poured to order. Quote the SKU when enquiring.</Text>
-        <Text style={s.footerSite}>{CONTACT.site}</Text>
-      </View>
-    </Page>
-  );
-};
+const BulkOrderPage: React.FC = () => (
+  <Page size="A4" orientation="landscape" style={s.bulkPage}>
+    <Text style={s.bulkBadge}>WHOLESALE / BULK ORDERS</Text>
+    <Text style={s.bulkTitle}>Bulk Order Discount</Text>
+    <Text style={s.bulkDiscount}>20-30% OFF</Text>
+    <Text style={s.bulkSub}>on all collections for wholesale and corporate gifting</Text>
+    <Text style={s.bulkMoq}>Minimum Order Quantity: 30 units</Text>
+    <View style={s.bulkRule} />
+    <Text style={s.bulkCta}>
+      Message us on WhatsApp or Instagram for bulk pricing and custom branding options.
+    </Text>
+  </Page>
+);
 
 const CommissionPage: React.FC = () => (
   <Page size="A4" orientation="landscape" style={s.backPage}>
     <Text style={s.backTitle}>Commission Your Candle</Text>
     <Text style={s.backSub}>Every candle is poured to order in small batches.</Text>
     <View style={s.backRule} />
-    <Text style={s.backContact}>WhatsApp · {CONTACT.whatsapp}</Text>
-    <Text style={s.backHandle}>Instagram · {CONTACT.instagram}</Text>
+    <Text style={s.backContact}>
+      WhatsApp {' - '} {CONTACT.whatsapp}
+    </Text>
+    <Text style={s.backHandle}>
+      Instagram {' - '} {CONTACT.instagram}
+    </Text>
     <Text style={s.backSite}>{CONTACT.site}</Text>
   </Page>
 );
 
+// ─── Types for pre-processed data ────────────────────────────────────────────
+
+interface PreparedProduct {
+  product: StoredProduct;
+  categoryId: string;
+  categoryTitle: string;
+  varietyName: string;
+  imageDataUri: string | null;
+}
+
+interface PreparedCollection {
+  collection: (typeof COLLECTIONS)[number];
+  index: number;
+  products: PreparedProduct[];
+}
+
 // ─── Document ─────────────────────────────────────────────────────────────────
 
-const CatalogDocument: React.FC<{ catalog: CatalogData }> = ({ catalog }) => (
+const CatalogDocument: React.FC<{ collections: PreparedCollection[] }> = ({ collections }) => (
   <Document
     title="Lumora Flames — Artisanal Candle Catalogue"
     author="Lumora Flames"
@@ -398,28 +489,27 @@ const CatalogDocument: React.FC<{ catalog: CatalogData }> = ({ catalog }) => (
   >
     <CoverPage />
 
-    {COLLECTIONS.map((col, index) => {
-      const catData = catalog[col.id] ?? {};
-      const allProducts = Object.values(catData).flat();
+    {collections.map((col) => (
+      <React.Fragment key={col.collection.id}>
+        <CollectionDividerPage
+          collection={col.collection}
+          index={col.index}
+          count={col.products.length}
+        />
+        {col.products.map((pp) => (
+          <ProductPage
+            key={pp.product.sku}
+            product={pp.product}
+            categoryId={pp.categoryId}
+            categoryTitle={pp.categoryTitle}
+            varietyName={pp.varietyName}
+            imageDataUri={pp.imageDataUri}
+          />
+        ))}
+      </React.Fragment>
+    ))}
 
-      return (
-        <React.Fragment key={col.id}>
-          <CollectionDividerPage collection={col} index={index} count={allProducts.length} />
-          {Object.entries(catData).flatMap(([varietyId, products]) =>
-            products.map((product) => (
-              <ProductPage
-                key={product.sku}
-                product={product}
-                categoryId={col.id}
-                categoryTitle={col.title}
-                varietyName={toTitle(varietyId)}
-              />
-            ))
-          )}
-        </React.Fragment>
-      );
-    })}
-
+    <BulkOrderPage />
     <CommissionPage />
   </Document>
 );
@@ -431,13 +521,41 @@ async function generate(): Promise<void> {
     readFileSync(join(ROOT, 'src', 'data', 'catalog.json'), 'utf-8')
   ) as CatalogData;
 
-  const totalProducts = Object.values(catalog).flatMap(Object.values).flat().length;
+  // Pre-process: convert all images to embeddable data URIs and skip empty collections
+  let sectionIndex = 0;
+  const prepared: PreparedCollection[] = [];
 
-  const buffer = await renderToBuffer(<CatalogDocument catalog={catalog} />);
+  for (const col of COLLECTIONS) {
+    const catData = catalog[col.id] ?? {};
+    const allProducts = Object.values(catData).flat();
+
+    if (allProducts.length === 0) continue;
+
+    const products: PreparedProduct[] = [];
+    for (const [varietyId, varietyProducts] of Object.entries(catData)) {
+      for (const product of varietyProducts) {
+        const src = imgPath(col.id, product);
+        const dataUri = await toEmbeddableDataUri(src);
+        products.push({
+          product,
+          categoryId: col.id,
+          categoryTitle: col.title,
+          varietyName: toTitle(varietyId),
+          imageDataUri: dataUri,
+        });
+      }
+    }
+
+    prepared.push({ collection: col, index: sectionIndex++, products });
+  }
+
+  const totalProducts = prepared.reduce((sum, c) => sum + c.products.length, 0);
+
+  const buffer = await renderToBuffer(<CatalogDocument collections={prepared} />);
   writeFileSync(OUT_PATH, buffer);
 
-  console.log(`✓  Catalogue written → ${OUT_PATH}`);
-  console.log(`   6 collections · ${totalProducts} products`);
+  console.log(`Done — ${OUT_PATH}`);
+  console.log(`   ${prepared.length} collections, ${totalProducts} products`);
 }
 
 generate().catch((err: unknown) => {
