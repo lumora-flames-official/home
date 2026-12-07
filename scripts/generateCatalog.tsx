@@ -1,23 +1,16 @@
-/* eslint-disable react-refresh/only-export-components */
 /**
- * Generates public/catalog.pdf from src/data/catalog.json.
+ * Generates public/catalog.pdf — editorial lookbook via Puppeteer.
  *
- * Run manually:  npx tsx scripts/generateCatalog.tsx
- * In CI:         triggered by catalog-export.yml on catalog.json / catalog-images changes.
+ * Run:  npx tsx scripts/generateCatalog.tsx
+ * CI:   catalog-export.yml on catalog.json / catalog-images changes.
  *
- * Layout: dark cover → collection divider → one product per page (light) → bulk order → commission back.
- *
- * Fixes applied:
- *   - WebP images converted to PNG via sharp before embedding (react-pdf only supports JPEG/PNG)
- *   - Bullet character changed from U+25E6 to hyphen-minus (Helvetica WinAnsi safe)
- *   - Empty collections (0 products) omitted entirely instead of rendering blank pages
- *   - Bulk order banner added before commission page
+ * Uses headless Chrome for full CSS: Google Fonts, gradients, border-radius,
+ * box-shadow, backdrop-filter. NOT bundled into website — devDependency only.
  */
 
-import React from 'react';
-import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer';
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
+import puppeteer from 'puppeteer';
 import sharp from 'sharp';
 import { fileURLToPath } from 'url';
 import { formatPrice } from '../src/lib/formatPrice.ts';
@@ -42,8 +35,16 @@ const COLLECTIONS = [
     title: 'Traditional & Festive',
     tagline: 'Sacred flames for auspicious moments',
   },
-  { id: 'sculptural-decorative', title: 'Sculptural & Decorative', tagline: 'Art you can light' },
-  { id: 'speciality-wax', title: 'Specialty Wax', tagline: 'Texture and character in every curve' },
+  {
+    id: 'sculptural-decorative',
+    title: 'Sculptural & Decorative',
+    tagline: 'Art you can light',
+  },
+  {
+    id: 'speciality-wax',
+    title: 'Specialty Wax',
+    tagline: 'Texture and character in every curve',
+  },
   {
     id: 'container-jar',
     title: 'Container & Jar',
@@ -60,459 +61,462 @@ const toTitle = (slug: string): string =>
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ');
 
-const imgPath = (categoryId: string, product: StoredProduct): string =>
-  join(IMG_DIR, categoryId, product.image);
+interface ProductImages {
+  card: string | null;
+  bg: string | null;
+}
 
-/** WinAnsi-safe price: replaces ₹ (U+20B9) with ASCII "Rs." */
-const pdfPrice = (inr: number): string => formatPrice(inr).replace('₹', 'Rs.');
+async function prepareImages(categoryId: string, product: StoredProduct): Promise<ProductImages> {
+  const filePath = join(IMG_DIR, categoryId, product.image);
+  if (!existsSync(filePath)) return { card: null, bg: null };
 
-/**
- * Convert any image to a PNG data URI that react-pdf can embed.
- * react-pdf/renderer v4 does not support WebP — only JPEG and PNG.
- * JPEG files are returned as-is (data URI); WebP and others go through sharp.
- */
-async function toEmbeddableDataUri(filePath: string): Promise<string | null> {
-  if (!existsSync(filePath)) return null;
+  const [cardBuf, bgBuf] = await Promise.all([
+    sharp(filePath)
+      .resize(700, null, { withoutEnlargement: true })
+      .jpeg({ quality: 78 })
+      .toBuffer(),
+    sharp(filePath)
+      .resize(400, null, { withoutEnlargement: true })
+      .blur(15)
+      .modulate({ brightness: 0.6 })
+      .jpeg({ quality: 35 })
+      .toBuffer(),
+  ]);
 
-  const ext = filePath.split('.').pop()?.toLowerCase();
-  if (ext === 'jpg' || ext === 'jpeg') {
-    const buf = readFileSync(filePath);
-    return `data:image/jpeg;base64,${buf.toString('base64')}`;
+  return {
+    card: `data:image/jpeg;base64,${cardBuf.toString('base64')}`,
+    bg: `data:image/jpeg;base64,${bgBuf.toString('base64')}`,
+  };
+}
+
+// ─── HTML template ───────────────────────────────────────────────────────────
+
+function buildHTML(catalog: CatalogData, imageMap: Map<string, ProductImages>): string {
+  const pages: string[] = [];
+
+  // Cover
+  pages.push(`
+    <div class="page cover">
+      <div class="cover-accent-left"></div>
+      <div class="cover-center">
+        <div class="cover-brand">LUMORA</div>
+        <div class="cover-sub">FLAMES</div>
+        <div class="cover-rule"></div>
+        <div class="cover-tagline">ARTISANAL CANDLE COLLECTION</div>
+        <div class="cover-year">${new Date().getFullYear()}</div>
+      </div>
+      <div class="cover-footer">${CONTACT.site}</div>
+    </div>
+  `);
+
+  let sectionIndex = 0;
+
+  for (const col of COLLECTIONS) {
+    const catData = catalog[col.id] ?? {};
+    const allProducts = Object.values(catData).flat();
+    if (allProducts.length === 0) continue;
+
+    const num = String(++sectionIndex).padStart(2, '0');
+
+    // Collection divider
+    pages.push(`
+      <div class="page divider">
+        <div class="divider-accent"></div>
+        <div class="divider-watermark">${num}</div>
+        <div class="divider-content">
+          <div class="divider-index">${num}</div>
+          <div class="divider-title">${col.title}</div>
+          <div class="divider-rule"></div>
+          <div class="divider-tagline">${col.tagline}</div>
+          <div class="divider-count">${allProducts.length} ${allProducts.length === 1 ? 'candle' : 'candles'} listed</div>
+        </div>
+      </div>
+    `);
+
+    // Product pages
+    for (const [varietyId, products] of Object.entries(catData)) {
+      for (const product of products) {
+        const imgs = imageMap.get(product.sku) ?? { card: null, bg: null };
+        const varietyName = toTitle(varietyId);
+        const fragranceHtml = product.fragrance
+          .map((n: string) => `<div class="frag-note">— ${n}</div>`)
+          .join('');
+
+        pages.push(`
+          <div class="page product">
+            <div class="product-bg" ${imgs.bg ? `style="background-image: url('${imgs.bg}')"` : ''}></div>
+            <div class="product-header">
+              <div class="header-brand">LUMORA FLAMES</div>
+              <div class="header-collection">${col.title.toUpperCase()} / ${varietyName.toUpperCase()}</div>
+            </div>
+            <div class="product-cards">
+              <div class="card card-info">
+                <div class="card-eyebrow">— ${col.title.toUpperCase()}</div>
+                <div class="card-number">${num}</div>
+                <div class="card-variety">${varietyName.toUpperCase()}</div>
+                <div class="card-name">${product.name}</div>
+                <div class="card-tagline-italic">Poured to order</div>
+                <div class="card-rule"></div>
+                ${
+                  fragranceHtml
+                    ? `
+                  <div class="card-frag-label">FRAGRANCE</div>
+                  <div class="card-fragrances">${fragranceHtml}</div>
+                `
+                    : ''
+                }
+                <div class="card-bottom">
+                  <div class="card-price">${formatPrice(product.priceInr)}</div>
+                  <div class="card-sku">${product.sku}</div>
+                </div>
+              </div>
+              <div class="card card-image">
+                <div class="card-image-badge">${varietyName}</div>
+                ${imgs.card ? `<img class="card-photo" src="${imgs.card}" alt="${product.name}" />` : '<div class="card-no-image">Image coming soon</div>'}
+              </div>
+            </div>
+            <div class="product-footer">
+              <div class="footer-site">${CONTACT.site}</div>
+              <div class="footer-contact">WhatsApp: ${CONTACT.whatsapp}</div>
+            </div>
+          </div>
+        `);
+      }
+    }
   }
 
-  const pngBuf = await sharp(filePath).png({ quality: 90 }).toBuffer();
-  return `data:image/png;base64,${pngBuf.toString('base64')}`;
+  // Bulk order
+  pages.push(`
+    <div class="page bulk">
+      <div class="bulk-accent"></div>
+      <div class="bulk-center">
+        <div class="bulk-badge">WHOLESALE / BULK ORDERS</div>
+        <div class="bulk-title">Bulk Order Discount</div>
+        <div class="bulk-discount">20–30% OFF</div>
+        <div class="bulk-sub">on all collections for wholesale and corporate gifting</div>
+        <div class="bulk-moq">Minimum Order Quantity: 30 units</div>
+        <div class="bulk-rule"></div>
+        <div class="bulk-cta">Message us on WhatsApp or Instagram for bulk pricing and custom branding options.</div>
+      </div>
+    </div>
+  `);
+
+  // Commission back
+  pages.push(`
+    <div class="page commission">
+      <div class="commission-accent"></div>
+      <div class="commission-center">
+        <div class="commission-title">Commission Your Candle</div>
+        <div class="commission-sub">Every candle is poured to order in small batches.</div>
+        <div class="commission-rule"></div>
+        <div class="commission-contact">WhatsApp — ${CONTACT.whatsapp}</div>
+        <div class="commission-handle">Instagram — ${CONTACT.instagram}</div>
+        <div class="commission-site">${CONTACT.site}</div>
+      </div>
+    </div>
+  `);
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --amber: #F59E0B;
+    --amber-dark: #D97706;
+    --amber-light: #FCD34D;
+    --dark: #1C1917;
+    --dark-deep: #0C0A09;
+    --cream: #FAF9F6;
+    --warm-bg: #A8907A;
+    --warm-bg-light: #C4B5A6;
+    --white: #FAFAF9;
+    --stone-300: #D6D3D1;
+    --stone-400: #A8A29E;
+    --stone-500: #78716C;
+    --stone-700: #44403C;
+    --stone-800: #292524;
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'Inter', Helvetica, Arial, sans-serif;
+  }
+
+  body { font-family: var(--sans); color: var(--dark); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .page {
+    width: 297mm;
+    height: 210mm;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+  }
+
+  /* ── Cover ──────────────────────────────────────────────────── */
+  .cover {
+    background: var(--dark-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cover-accent-left {
+    position: absolute; left: 0; top: 0; width: 6px; height: 100%;
+    background: var(--amber);
+  }
+  .cover-center { text-align: center; }
+  .cover-brand {
+    font-family: var(--serif); font-size: 72px; font-weight: 700;
+    color: var(--amber); letter-spacing: 14px; margin-bottom: 2px;
+  }
+  .cover-sub {
+    font-family: var(--serif); font-size: 34px; font-weight: 400;
+    color: var(--stone-400); letter-spacing: 10px; margin-bottom: 28px;
+  }
+  .cover-rule {
+    width: 90px; height: 2.5px; background: var(--amber);
+    margin: 0 auto 24px;
+  }
+  .cover-tagline {
+    font-family: var(--sans); font-size: 11px; font-weight: 300;
+    color: var(--stone-300); letter-spacing: 3px; margin-bottom: 8px;
+  }
+  .cover-year {
+    font-family: var(--sans); font-size: 9px;
+    color: var(--stone-500); letter-spacing: 1px; margin-top: 36px;
+  }
+  .cover-footer {
+    position: absolute; bottom: 24px; left: 0; width: 100%;
+    text-align: center; font-size: 7px; color: var(--stone-500);
+  }
+
+  /* ── Divider ────────────────────────────────────────────────── */
+  .divider {
+    background: var(--dark-deep);
+    display: flex; align-items: center;
+  }
+  .divider-accent {
+    position: absolute; left: 56px; top: 38%; width: 4px; height: 80px;
+    background: var(--amber);
+  }
+  .divider-watermark {
+    position: absolute; right: 40px; bottom: 20px;
+    font-family: var(--serif); font-size: 220px; font-weight: 700;
+    color: rgba(255,255,255,0.04);
+  }
+  .divider-content { padding-left: 80px; }
+  .divider-index {
+    font-family: var(--sans); font-size: 10px; font-weight: 700;
+    color: var(--amber); letter-spacing: 3px; margin-bottom: 14px;
+  }
+  .divider-title {
+    font-family: var(--serif); font-size: 48px; font-weight: 700;
+    color: var(--white); line-height: 1.1; margin-bottom: 16px;
+  }
+  .divider-rule {
+    width: 48px; height: 2.5px; background: var(--amber); margin-bottom: 14px;
+  }
+  .divider-tagline {
+    font-family: var(--sans); font-size: 14px; font-weight: 300;
+    color: var(--stone-400); margin-bottom: 12px;
+  }
+  .divider-count {
+    font-family: var(--sans); font-size: 9px; color: var(--stone-500);
+  }
+
+  /* ── Product page ───────────────────────────────────────────── */
+  .product {
+    background: var(--warm-bg);
+  }
+  .product-bg {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+  }
+  .product-header {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 28px;
+    font-family: var(--sans); font-size: 8px; font-weight: 600;
+    color: rgba(255,255,255,0.7); letter-spacing: 2px;
+    z-index: 2;
+  }
+  .product-cards {
+    position: absolute;
+    top: 48px; left: 24px; right: 24px; bottom: 40px;
+    display: flex; gap: 16px;
+    z-index: 2;
+  }
+  .card {
+    border-radius: 12px;
+    overflow: hidden;
+    flex: 1;
+  }
+  .card-info {
+    background: var(--cream);
+    padding: 36px 32px 28px;
+    display: flex; flex-direction: column;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  }
+  .card-eyebrow {
+    font-family: var(--sans); font-size: 9px; font-weight: 600;
+    color: var(--amber-dark); letter-spacing: 2px; margin-bottom: 8px;
+  }
+  .card-number {
+    font-family: var(--serif); font-size: 11px; font-weight: 400;
+    color: var(--stone-400); position: absolute; top: 36px; right: 32px;
+    font-style: italic;
+  }
+  .card-variety {
+    font-family: var(--sans); font-size: 8px; font-weight: 500;
+    color: var(--stone-500); letter-spacing: 1.5px; margin-bottom: 6px;
+  }
+  .card-name {
+    font-family: var(--serif); font-size: 32px; font-weight: 700;
+    color: var(--dark); line-height: 1.15; margin-bottom: 6px;
+  }
+  .card-tagline-italic {
+    font-family: var(--serif); font-size: 14px; font-style: italic;
+    color: var(--stone-500); margin-bottom: 16px;
+  }
+  .card-rule {
+    width: 100%; height: 1px; background: var(--stone-300); margin-bottom: 16px;
+  }
+  .card-frag-label {
+    font-family: var(--sans); font-size: 7px; font-weight: 600;
+    color: var(--stone-500); letter-spacing: 2px; margin-bottom: 8px;
+  }
+  .card-fragrances { margin-bottom: 12px; }
+  .frag-note {
+    font-family: var(--sans); font-size: 9.5px; font-weight: 400;
+    color: var(--stone-700); line-height: 1.6;
+  }
+  .card-bottom {
+    margin-top: auto;
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .card-price {
+    font-family: var(--serif); font-size: 28px; font-weight: 700;
+    color: var(--dark);
+  }
+  .card-sku {
+    font-family: var(--sans); font-size: 8px; font-weight: 500;
+    color: var(--stone-400); letter-spacing: 1px;
+    background: var(--stone-300); padding: 4px 10px; border-radius: 4px;
+  }
+
+  .card-image {
+    position: relative;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    border: 3px solid rgba(255,255,255,0.3);
+  }
+  .card-image-badge {
+    position: absolute; top: 16px; left: 16px;
+    background: rgba(60,50,40,0.65);
+    padding: 8px 14px; border-radius: 6px;
+    font-family: var(--serif); font-size: 13px; font-style: italic;
+    color: var(--white); z-index: 1;
+  }
+  .card-photo {
+    width: 100%; height: 100%; object-fit: cover;
+    display: block;
+  }
+  .card-no-image {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--stone-300); color: var(--stone-500);
+    font-size: 12px;
+  }
+
+  .product-footer {
+    position: absolute; bottom: 10px; left: 28px; right: 28px;
+    display: flex; justify-content: space-between;
+    font-family: var(--sans); font-size: 7px; color: rgba(255,255,255,0.5);
+    z-index: 2;
+  }
+
+  /* ── Bulk ────────────────────────────────────────────────────── */
+  .bulk {
+    background: var(--dark-deep);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .bulk-accent {
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 5px;
+    background: var(--amber);
+  }
+  .bulk-center { text-align: center; }
+  .bulk-badge {
+    font-family: var(--sans); font-size: 9px; font-weight: 700;
+    color: var(--amber); letter-spacing: 3px; margin-bottom: 20px;
+  }
+  .bulk-title {
+    font-family: var(--serif); font-size: 40px; font-weight: 700;
+    color: var(--white); margin-bottom: 12px;
+  }
+  .bulk-discount {
+    font-family: var(--serif); font-size: 60px; font-weight: 700;
+    color: var(--amber); margin-bottom: 10px;
+  }
+  .bulk-sub {
+    font-family: var(--sans); font-size: 13px; font-weight: 300;
+    color: var(--stone-400); margin-bottom: 8px;
+  }
+  .bulk-moq {
+    font-family: var(--sans); font-size: 12px; font-weight: 600;
+    color: var(--white); margin-bottom: 28px;
+  }
+  .bulk-rule {
+    width: 60px; height: 2.5px; background: var(--amber);
+    margin: 0 auto 24px;
+  }
+  .bulk-cta {
+    font-family: var(--sans); font-size: 10px; font-weight: 300;
+    color: var(--stone-400); line-height: 1.5;
+  }
+
+  /* ── Commission ─────────────────────────────────────────────── */
+  .commission {
+    background: var(--dark-deep);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .commission-accent {
+    position: absolute; right: 0; top: 0; width: 6px; height: 100%;
+    background: var(--amber);
+  }
+  .commission-center { text-align: center; }
+  .commission-title {
+    font-family: var(--serif); font-size: 38px; font-weight: 700;
+    color: var(--white); margin-bottom: 12px;
+  }
+  .commission-sub {
+    font-family: var(--sans); font-size: 12px; font-weight: 300;
+    color: var(--stone-400); margin-bottom: 24px;
+  }
+  .commission-rule {
+    width: 60px; height: 2.5px; background: var(--amber);
+    margin: 0 auto 24px;
+  }
+  .commission-contact {
+    font-family: var(--sans); font-size: 13px; font-weight: 600;
+    color: var(--amber); margin-bottom: 8px;
+  }
+  .commission-handle {
+    font-family: var(--sans); font-size: 11px; font-weight: 400;
+    color: var(--stone-400); margin-bottom: 6px;
+  }
+  .commission-site {
+    font-family: var(--sans); font-size: 9px;
+    color: var(--stone-500); margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+${pages.join('\n')}
+</body>
+</html>`;
 }
-
-// ─── Colour palette ───────────────────────────────────────────────────────────
-
-const C = {
-  amber: '#F59E0B',
-  amberDark: '#D97706',
-  dark: '#1C1917',
-  panel: '#292524',
-  white: '#FAFAF9',
-  body: '#292524',
-  muted: '#78716C',
-  subtle: '#D6D3D1',
-  offwhite: '#F5F5F4',
-  stoneHdr: '#A8A29E',
-} as const;
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
-
-const IMG_COL_W = 442;
-
-const s = StyleSheet.create({
-  coverPage: {
-    backgroundColor: C.dark,
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 56,
-  },
-  coverLumora: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 62,
-    color: C.amber,
-    letterSpacing: 10,
-    marginBottom: 2,
-  },
-  coverFlames: {
-    fontFamily: 'Helvetica',
-    fontSize: 32,
-    color: C.stoneHdr,
-    letterSpacing: 7,
-    marginBottom: 22,
-  },
-  coverRule: { width: 80, height: 2, backgroundColor: C.amber, marginBottom: 22 },
-  coverTagline: {
-    fontFamily: 'Helvetica',
-    fontSize: 11,
-    color: '#D6D3D1',
-    letterSpacing: 2,
-    marginBottom: 6,
-  },
-  coverYear: {
-    fontFamily: 'Helvetica',
-    fontSize: 9,
-    color: C.muted,
-    letterSpacing: 1,
-    marginTop: 30,
-  },
-
-  divPage: {
-    backgroundColor: C.dark,
-    flexDirection: 'column',
-    justifyContent: 'center',
-    paddingHorizontal: 64,
-    paddingVertical: 56,
-  },
-  divIndex: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 9,
-    color: C.amber,
-    letterSpacing: 2,
-    marginBottom: 10,
-  },
-  divTitle: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 42,
-    color: C.white,
-    lineHeight: 1.1,
-    marginBottom: 14,
-  },
-  divRule: { width: 56, height: 2, backgroundColor: C.amber, marginBottom: 12 },
-  divTagline: {
-    fontFamily: 'Helvetica',
-    fontSize: 13,
-    color: C.stoneHdr,
-    marginBottom: 10,
-  },
-  divCount: { fontFamily: 'Helvetica', fontSize: 9, color: C.muted },
-
-  productPage: {
-    backgroundColor: C.offwhite,
-    flexDirection: 'row',
-  },
-  imgCol: {
-    width: IMG_COL_W,
-    height: '100%',
-    overflow: 'hidden',
-    backgroundColor: '#E7E5E4',
-  },
-  img: {
-    width: IMG_COL_W,
-    height: '100%',
-    objectFit: 'cover',
-  },
-  imgPlaceholder: {
-    width: IMG_COL_W,
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  imgPlaceholderText: {
-    fontFamily: 'Helvetica',
-    fontSize: 9,
-    color: C.muted,
-  },
-  contentCol: {
-    flex: 1,
-    flexDirection: 'column',
-    paddingTop: 38,
-    paddingHorizontal: 34,
-    paddingBottom: 28,
-    borderLeftWidth: 1,
-    borderLeftColor: C.subtle,
-  },
-  eyebrow: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 7,
-    color: C.amber,
-    letterSpacing: 1.4,
-    marginBottom: 14,
-  },
-  productName: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 24,
-    color: C.body,
-    lineHeight: 1.25,
-    marginBottom: 16,
-  },
-  price: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 22,
-    color: C.amber,
-    marginBottom: 6,
-  },
-  sku: {
-    fontFamily: 'Helvetica',
-    fontSize: 8,
-    color: C.muted,
-    letterSpacing: 0.8,
-    marginBottom: 20,
-  },
-  fragranceLabel: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 7,
-    color: C.muted,
-    letterSpacing: 1.2,
-    marginBottom: 7,
-  },
-  fragranceNote: {
-    fontFamily: 'Helvetica',
-    fontSize: 9,
-    color: C.body,
-    lineHeight: 1.55,
-    marginBottom: 2,
-  },
-  dividerLine: {
-    height: 1,
-    backgroundColor: C.subtle,
-    marginVertical: 18,
-  },
-  footerSpacer: { flex: 1 },
-  footerNote: {
-    fontFamily: 'Helvetica',
-    fontSize: 7.5,
-    color: C.muted,
-    fontStyle: 'italic',
-    marginBottom: 4,
-  },
-  footerSite: {
-    fontFamily: 'Helvetica',
-    fontSize: 7,
-    color: C.subtle,
-    letterSpacing: 0.4,
-  },
-
-  // Bulk order page
-  bulkPage: {
-    backgroundColor: C.dark,
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 56,
-  },
-  bulkBadge: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 9,
-    color: C.amber,
-    letterSpacing: 2,
-    marginBottom: 16,
-  },
-  bulkTitle: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 36,
-    color: C.white,
-    marginBottom: 10,
-    textAlign: 'center',
-  },
-  bulkDiscount: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 48,
-    color: C.amber,
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  bulkSub: {
-    fontFamily: 'Helvetica',
-    fontSize: 13,
-    color: C.stoneHdr,
-    marginBottom: 6,
-    textAlign: 'center',
-  },
-  bulkMoq: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 11,
-    color: C.white,
-    marginBottom: 24,
-    textAlign: 'center',
-  },
-  bulkRule: { width: 56, height: 2, backgroundColor: C.amber, marginBottom: 20 },
-  bulkCta: {
-    fontFamily: 'Helvetica',
-    fontSize: 10,
-    color: C.stoneHdr,
-    textAlign: 'center',
-  },
-
-  // Commission back page
-  backPage: {
-    backgroundColor: C.dark,
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 56,
-  },
-  backTitle: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 34,
-    color: C.white,
-    marginBottom: 10,
-  },
-  backSub: {
-    fontFamily: 'Helvetica',
-    fontSize: 11,
-    color: C.stoneHdr,
-    marginBottom: 20,
-  },
-  backRule: { width: 56, height: 2, backgroundColor: C.amber, marginBottom: 20 },
-  backContact: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 12,
-    color: C.amber,
-    letterSpacing: 0.4,
-    marginBottom: 6,
-  },
-  backHandle: {
-    fontFamily: 'Helvetica',
-    fontSize: 10,
-    color: C.stoneHdr,
-    marginBottom: 5,
-  },
-  backSite: {
-    fontFamily: 'Helvetica',
-    fontSize: 9,
-    color: C.muted,
-    marginTop: 10,
-  },
-});
-
-// ─── Page components ──────────────────────────────────────────────────────────
-
-const CoverPage: React.FC = () => (
-  <Page size="A4" orientation="landscape" style={s.coverPage}>
-    <Text style={s.coverLumora}>LUMORA</Text>
-    <Text style={s.coverFlames}>FLAMES</Text>
-    <View style={s.coverRule} />
-    <Text style={s.coverTagline}>ARTISANAL CANDLE COLLECTION</Text>
-    <Text style={s.coverYear}>{new Date().getFullYear()}</Text>
-  </Page>
-);
-
-const CollectionDividerPage: React.FC<{
-  collection: (typeof COLLECTIONS)[number];
-  index: number;
-  count: number;
-}> = ({ collection, index, count }) => (
-  <Page size="A4" orientation="landscape" style={s.divPage}>
-    <Text style={s.divIndex}>{String(index + 1).padStart(2, '0')}</Text>
-    <Text style={s.divTitle}>{collection.title}</Text>
-    <View style={s.divRule} />
-    <Text style={s.divTagline}>{collection.tagline}</Text>
-    <Text style={s.divCount}>{`${count} ${count === 1 ? 'candle' : 'candles'} listed`}</Text>
-  </Page>
-);
-
-const ProductPage: React.FC<{
-  product: StoredProduct;
-  categoryId: string;
-  categoryTitle: string;
-  varietyName: string;
-  imageDataUri: string | null;
-}> = ({ product, categoryTitle, varietyName, imageDataUri }) => (
-  <Page size="A4" orientation="landscape" style={s.productPage}>
-    <View style={s.imgCol}>
-      {imageDataUri ? (
-        <Image src={imageDataUri} style={s.img} />
-      ) : (
-        <View style={s.imgPlaceholder}>
-          <Text style={s.imgPlaceholderText}>No image</Text>
-        </View>
-      )}
-    </View>
-
-    <View style={s.contentCol}>
-      <Text style={s.eyebrow}>
-        {categoryTitle.toUpperCase()} {' - '} {varietyName.toUpperCase()}
-      </Text>
-
-      <Text style={s.productName}>{product.name}</Text>
-      <Text style={s.price}>{pdfPrice(product.priceInr)}</Text>
-      <Text style={s.sku}>{product.sku}</Text>
-
-      {product.fragrance.length > 0 && (
-        <>
-          <Text style={s.fragranceLabel}>FRAGRANCE</Text>
-          {product.fragrance.map((note, i) => (
-            <Text key={i} style={s.fragranceNote}>
-              {'- '}
-              {note}
-            </Text>
-          ))}
-        </>
-      )}
-
-      <View style={s.dividerLine} />
-
-      <View style={s.footerSpacer} />
-      <Text style={s.footerNote}>Poured to order. Quote the SKU when enquiring.</Text>
-      <Text style={s.footerSite}>{CONTACT.site}</Text>
-    </View>
-  </Page>
-);
-
-const BulkOrderPage: React.FC = () => (
-  <Page size="A4" orientation="landscape" style={s.bulkPage}>
-    <Text style={s.bulkBadge}>WHOLESALE / BULK ORDERS</Text>
-    <Text style={s.bulkTitle}>Bulk Order Discount</Text>
-    <Text style={s.bulkDiscount}>20-30% OFF</Text>
-    <Text style={s.bulkSub}>on all collections for wholesale and corporate gifting</Text>
-    <Text style={s.bulkMoq}>Minimum Order Quantity: 30 units</Text>
-    <View style={s.bulkRule} />
-    <Text style={s.bulkCta}>
-      Message us on WhatsApp or Instagram for bulk pricing and custom branding options.
-    </Text>
-  </Page>
-);
-
-const CommissionPage: React.FC = () => (
-  <Page size="A4" orientation="landscape" style={s.backPage}>
-    <Text style={s.backTitle}>Commission Your Candle</Text>
-    <Text style={s.backSub}>Every candle is poured to order in small batches.</Text>
-    <View style={s.backRule} />
-    <Text style={s.backContact}>
-      WhatsApp {' - '} {CONTACT.whatsapp}
-    </Text>
-    <Text style={s.backHandle}>
-      Instagram {' - '} {CONTACT.instagram}
-    </Text>
-    <Text style={s.backSite}>{CONTACT.site}</Text>
-  </Page>
-);
-
-// ─── Types for pre-processed data ────────────────────────────────────────────
-
-interface PreparedProduct {
-  product: StoredProduct;
-  categoryId: string;
-  categoryTitle: string;
-  varietyName: string;
-  imageDataUri: string | null;
-}
-
-interface PreparedCollection {
-  collection: (typeof COLLECTIONS)[number];
-  index: number;
-  products: PreparedProduct[];
-}
-
-// ─── Document ─────────────────────────────────────────────────────────────────
-
-const CatalogDocument: React.FC<{ collections: PreparedCollection[] }> = ({ collections }) => (
-  <Document
-    title="Lumora Flames — Artisanal Candle Catalogue"
-    author="Lumora Flames"
-    subject="Product catalogue for commission enquiries"
-  >
-    <CoverPage />
-
-    {collections.map((col) => (
-      <React.Fragment key={col.collection.id}>
-        <CollectionDividerPage
-          collection={col.collection}
-          index={col.index}
-          count={col.products.length}
-        />
-        {col.products.map((pp) => (
-          <ProductPage
-            key={pp.product.sku}
-            product={pp.product}
-            categoryId={pp.categoryId}
-            categoryTitle={pp.categoryTitle}
-            varietyName={pp.varietyName}
-            imageDataUri={pp.imageDataUri}
-          />
-        ))}
-      </React.Fragment>
-    ))}
-
-    <BulkOrderPage />
-    <CommissionPage />
-  </Document>
-);
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
@@ -521,41 +525,39 @@ async function generate(): Promise<void> {
     readFileSync(join(ROOT, 'src', 'data', 'catalog.json'), 'utf-8')
   ) as CatalogData;
 
-  // Pre-process: convert all images to embeddable data URIs and skip empty collections
-  let sectionIndex = 0;
-  const prepared: PreparedCollection[] = [];
+  const allProducts = Object.values(catalog).flatMap(Object.values).flat();
+  const totalProducts = allProducts.length;
 
-  for (const col of COLLECTIONS) {
-    const catData = catalog[col.id] ?? {};
-    const allProducts = Object.values(catData).flat();
-
-    if (allProducts.length === 0) continue;
-
-    const products: PreparedProduct[] = [];
-    for (const [varietyId, varietyProducts] of Object.entries(catData)) {
-      for (const product of varietyProducts) {
-        const src = imgPath(col.id, product);
-        const dataUri = await toEmbeddableDataUri(src);
-        products.push({
-          product,
-          categoryId: col.id,
-          categoryTitle: col.title,
-          varietyName: toTitle(varietyId),
-          imageDataUri: dataUri,
-        });
+  const imageMap = new Map<string, ProductImages>();
+  for (const [catId, varieties] of Object.entries(catalog)) {
+    for (const products of Object.values(varieties)) {
+      for (const product of products) {
+        imageMap.set(product.sku, await prepareImages(catId, product));
       }
     }
-
-    prepared.push({ collection: col, index: sectionIndex++, products });
   }
 
-  const totalProducts = prepared.reduce((sum, c) => sum + c.products.length, 0);
+  const html = buildHTML(catalog, imageMap);
 
-  const buffer = await renderToBuffer(<CatalogDocument collections={prepared} />);
-  writeFileSync(OUT_PATH, buffer);
+  const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1123, height: 794, deviceScaleFactor: 1 });
+
+  await page.setContent(html, { waitUntil: 'load', timeout: 60000 });
+
+  const pdf = await page.pdf({
+    width: '297mm',
+    height: '210mm',
+    printBackground: true,
+    margin: { top: 0, right: 0, bottom: 0, left: 0 },
+    scale: 1,
+  });
+
+  writeFileSync(OUT_PATH, pdf);
+  await browser.close();
 
   console.log(`Done — ${OUT_PATH}`);
-  console.log(`   ${prepared.length} collections, ${totalProducts} products`);
+  console.log(`   ${totalProducts} products`);
 }
 
 generate().catch((err: unknown) => {
