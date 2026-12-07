@@ -114,6 +114,103 @@
         ],
         "image": "single-lotus-pond-serenity.webp"
       }
+    ],
+    "exclusive-seasonal-releases": [
+      {
+        "sku": "TRADITIONAL-V3-01",
+        "name": "Noël Velours Crimson Green",
+        "priceInr": 349,
+        "fragrance": [
+          "Cedarwood & Clove",
+          "Vanilla Bean",
+          "Cashmere & Sandalwood",
+          "Cinnamon Bark & Roasted Hazelnut"
+        ],
+        "image": "no-l-velours-crimson-green.webp",
+        "images": ["no-l-velours-crimson-green-2.webp"]
+      },
+      {
+        "sku": "TRADITIONAL-V3-02",
+        "name": "Winterberry Snowglobe",
+        "priceInr": 399,
+        "fragrance": [
+          "Cedarwood & Clove",
+          "Spiced Cranberry & Orange Peel",
+          "Vanilla Bean",
+          "Cashmere & Sandalwood",
+          "Cinnamon Bark & Roasted Hazelnut"
+        ],
+        "image": "winterberry-snowglobe.webp",
+        "images": ["winterberry-snowglobe-2.webp"]
+      },
+      {
+        "sku": "TRADITIONAL-V3-03",
+        "name": "Noël Velours - Set of 6",
+        "priceInr": 1499,
+        "fragrance": [
+          "Cedarwood & Clove",
+          "Cashmere & Sandalwood",
+          "Cinnamon Bark & Roasted Hazelnut"
+        ],
+        "image": "no-l-velours-set-of-6.webp"
+      },
+      {
+        "sku": "TRADITIONAL-V3-04",
+        "name": "Winterberry Snowglobe - Set of 6",
+        "priceInr": 1799,
+        "fragrance": [
+          "Cedarwood & Clove",
+          "Spiced Cranberry & Orange Peel",
+          "Vanilla Bean",
+          "Cashmere & Sandalwood",
+          "Cinnamon Bark & Roasted Hazelnut"
+        ],
+        "image": "winterberry-snowglobe-set-of-6.webp"
+      },
+      {
+        "sku": "TRADITIONAL-V3-05",
+        "name": "Fireside Cream",
+        "priceInr": 649,
+        "fragrance": ["Creamy vanilla bean", "cinnamon bark", "sandalwood", "amber"],
+        "image": "fireside-cream.webp",
+        "images": ["fireside-cream-2.webp"]
+      },
+      {
+        "sku": "TRADITIONAL-V3-06",
+        "name": "Winter Orchard (Medium Burgandy)",
+        "priceInr": 549,
+        "fragrance": [
+          "cranberry",
+          "red currant",
+          "sweet orange peel",
+          "and crushed clove",
+          "rose",
+          "whiskey"
+        ],
+        "image": "winter-orchard-medium-burgandy.webp",
+        "images": ["winter-orchard-medium-burgandy-2.webp"]
+      },
+      {
+        "sku": "TRADITIONAL-V3-07",
+        "name": "Winter Forest (Short Green)",
+        "priceInr": 449,
+        "fragrance": ["green tea", "cucumber", "pine", "basil", "fig leaf", "green apple"],
+        "image": "winter-forest-short-green.webp",
+        "images": ["winter-forest-short-green-2.webp"]
+      },
+      {
+        "sku": "TRADITIONAL-V3-08",
+        "name": "Season's Greetings Pillar Set",
+        "priceInr": 1599,
+        "fragrance": [
+          "Choose Custom Fragrance from below options available.",
+          "Green Short - green tea | cucumber | pine | basil | fig leaf | green apple",
+          "Burgandy Medium - cranberry | red currant | orange peel | crushed clove | rose whiskey",
+          "Cream Tall - Creamy vanilla bean | cinnamon bark | sandalwood | amber"
+        ],
+        "image": "season-s-greetings-pillar-set.webp",
+        "images": ["season-s-greetings-pillar-set-2.webp"]
+      }
     ]
   }
 }
