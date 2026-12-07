@@ -1,0 +1,103 @@
+name: Catalog Lookbook PDF
+
+# PR: generate + validate (quality gate, no commit)
+# Push: generate + validate + commit PDF + upload artifact
+
+on:
+  pull_request:
+    branches: [feat/catalog-pdf-redesign]
+    paths:
+      - 'src/data/catalog.json'
+      - 'src/data/catalog-images/**'
+      - 'scripts/generateCatalog.tsx'
+      - 'scripts/validateCatalogPdf.ts'
+  push:
+    branches: [feat/catalog-pdf-redesign]
+    paths:
+      - 'src/data/catalog.json'
+      - 'src/data/catalog-images/**'
+      - 'scripts/generateCatalog.tsx'
+  workflow_dispatch:
+
+concurrency:
+  group: catalog-lookbook-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    name: Generate & validate PDF
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # npm ci installs all deps including puppeteer.
+      # Puppeteer downloads Chrome via postinstall.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate lookbook PDF
+        run: npx tsx scripts/generateCatalog.tsx
+
+      - name: Validate PDF
+        run: npx tsx scripts/validateCatalogPdf.ts
+
+      # ── PR only: comment validation results ──────────────────
+      - name: Comment validation on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = JSON.parse(fs.readFileSync('public/catalog-report.json', 'utf8'));
+            const body = [
+              '### Catalog PDF Validation',
+              '',
+              `| Metric | Value |`,
+              `|--------|-------|`,
+              `| Products | ${report.products} |`,
+              `| Collections | ${report.collections} |`,
+              `| Pages | ${report.pages} |`,
+              `| File size | ${report.fileSizeMB} MB |`,
+              `| Missing images | ${report.missingImages} |`,
+              '',
+              report.missingImages > 0 ? '> **Warning:** Some products have no image.' : 'All checks passed.',
+            ].join('\n');
+
+            const { data: comments } = await github.rest.issues.listComments({
+              ...context.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find(c => c.body?.includes('### Catalog PDF Validation'));
+            if (existing) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+            }
+
+      # ── Push only: commit PDF + upload artifact ──────────────
+      - name: Commit PDF to repo
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/catalog.pdf public/catalog-report.json
+          git diff --staged --quiet && echo "No changes to commit" && exit 0
+          git commit -m "chore: regenerate lookbook PDF [skip ci]"
+          git push
+
+      - name: Upload PDF artifact
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumora-flames-lookbook
+          path: public/catalog.pdf
+          retention-days: 90

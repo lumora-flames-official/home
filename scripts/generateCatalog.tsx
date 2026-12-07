@@ -554,10 +554,36 @@ async function generate(): Promise<void> {
   });
 
   writeFileSync(OUT_PATH, pdf);
+
+  const pageCount = await page.evaluate(() => document.querySelectorAll('.page').length);
   await browser.close();
 
+  const fileSizeMB = +(pdf.length / 1048576).toFixed(2);
+  const collectionsWithProducts = Object.entries(catalog).filter(
+    ([, v]) => Object.values(v).flat().length > 0
+  ).length;
+  const missingImages = [...imageMap.values()].filter((i) => !i.card).length;
+
+  const report = {
+    products: totalProducts,
+    collections: collectionsWithProducts,
+    pages: pageCount,
+    fileSizeMB,
+    missingImages,
+    timestamp: new Date().toISOString(),
+  };
+
+  writeFileSync(join(ROOT, 'public', 'catalog-report.json'), JSON.stringify(report, null, 2));
+
   console.log(`Done — ${OUT_PATH}`);
-  console.log(`   ${totalProducts} products`);
+  console.log(
+    `   ${report.collections} collections, ${report.products} products, ${report.pages} pages`
+  );
+  console.log(`   ${fileSizeMB} MB, ${missingImages} missing images`);
+
+  if (missingImages > 0) {
+    console.warn(`WARNING: ${missingImages} products have no image`);
+  }
 }
 
 generate().catch((err: unknown) => {
