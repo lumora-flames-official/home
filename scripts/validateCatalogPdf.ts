@@ -15,7 +15,8 @@ const REPORT_PATH = join(ROOT, 'public', 'catalog-report.json');
 const PDF_PATH = join(ROOT, 'public', 'catalog.pdf');
 const CATALOG_PATH = join(ROOT, 'src', 'data', 'catalog.json');
 
-const MAX_SIZE_MB = 10;
+const KB_PER_PRODUCT = 250;
+const BASE_SIZE_MB = 2;
 const MIN_PAGES = 5;
 
 interface Report {
@@ -74,10 +75,11 @@ function run(): void {
     `${report.pages} pages (expected at least ${expectedMinPages})`
   );
 
+  const maxSizeMB = +((expectedProducts * KB_PER_PRODUCT) / 1024 + BASE_SIZE_MB).toFixed(1);
   check(
     'File size',
-    report.fileSizeMB <= MAX_SIZE_MB && report.fileSizeMB > 0.1,
-    `${report.fileSizeMB} MB (max ${MAX_SIZE_MB} MB)`
+    report.fileSizeMB <= maxSizeMB && report.fileSizeMB > 0.1,
+    `${report.fileSizeMB} MB (max ${maxSizeMB} MB for ${expectedProducts} products)`
   );
 
   check(
