@@ -24,7 +24,7 @@ export const FestivalBanner: React.FC = () => {
 
   useEffect(() => {
     if (!display) return;
-    document.documentElement.style.setProperty('--festival-banner-h', `${(BANNER_HEIGHT)-11}px`);
+    document.documentElement.style.setProperty('--festival-banner-h', `${BANNER_HEIGHT - 11}px`);
     return () => {
       document.documentElement.style.removeProperty('--festival-banner-h');
     };
