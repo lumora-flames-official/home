@@ -18,7 +18,7 @@ import { useTheme } from '../../context';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { cn } from '../../lib/utils';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
-import { useCart } from '../../features/cart/CartContext';
+import { useCart } from '../../features/cart/useCart';
 
 /** A single top-level destination in the global navigation. */
 interface NavItem {

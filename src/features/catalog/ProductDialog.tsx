@@ -5,7 +5,7 @@ import { formatPrice } from '../../lib/formatPrice';
 import { resolveProductAction, type ProductActionContext } from '../../lib/productActions';
 import { cn } from '../../lib/utils';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
-import { useCart } from '../cart/CartContext';
+import { useCart } from '../cart/useCart';
 
 /**
  * The image viewer: one large frame plus a thumbnail row.

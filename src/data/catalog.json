@@ -23,6 +23,76 @@
           "Sunshine Yellow — Citrus Blossom & Honeysuckle"
         ],
         "image": "daisy-meadow-collection.jpg"
+      },
+      {
+        "sku": "CONTAINER-V1-02",
+        "name": "Midnight Ember ( Set of 3)",
+        "priceInr": 899,
+        "fragrance": [
+          "Sandalwood",
+          "Roasted Coffee",
+          "Vanilla",
+          "Customisation available",
+          "Contact for Bulk order (MOQ: 30)"
+        ],
+        "image": "midnight-ember-set-of-3.webp",
+        "images": [
+          "midnight-ember-set-of-3-2.webp",
+          "midnight-ember-set-of-3-3.webp",
+          "midnight-ember-set-of-3-4.webp",
+          "midnight-ember-set-of-3-5.webp"
+        ]
+      }
+    ],
+    "minimalist-frosted-glass": [
+      {
+        "sku": "CONTAINER-V2-01",
+        "name": "Amber Blossom",
+        "priceInr": 349,
+        "fragrance": [
+          "White Jasmine",
+          "Green Tea",
+          "Lavender",
+          "English Rose",
+          "Orange Blossom",
+          "Custom Fragrances on Demand"
+        ],
+        "image": "amber-blossom.webp",
+        "images": ["amber-blossom-2.webp", "amber-blossom-3.webp", "amber-blossom-4.webp"]
+      }
+    ],
+    "rustic-wooden-wicks": [
+      {
+        "sku": "CONTAINER-V3-01",
+        "name": "Warmth & Wood Basic Packaging",
+        "priceInr": 359,
+        "fragrance": [
+          "Cedarwood & Soft Fig",
+          "Vanilla Bean",
+          "Sandalwood",
+          "Soft Cashmere",
+          "Contact for Fragrance customization"
+        ],
+        "image": "warmth-wood-basic-packaging.webp",
+        "images": ["warmth-wood-basic-packaging-2.webp", "warmth-wood-basic-packaging-3.webp"]
+      },
+      {
+        "sku": "CONTAINER-V3-02",
+        "name": "Warmth & Wood (Green Packaging box)",
+        "priceInr": 429,
+        "fragrance": [
+          "Cedarwood & Soft Fig",
+          "Vanilla Bean",
+          "Sandalwood",
+          "Soft Cashmere",
+          "Contact for Fragrance customization"
+        ],
+        "image": "warmth-wood-green-packaging-box.webp",
+        "images": [
+          "warmth-wood-green-packaging-box-2.webp",
+          "warmth-wood-green-packaging-box-3.webp",
+          "warmth-wood-green-packaging-box-4.webp"
+        ]
       }
     ]
   },
