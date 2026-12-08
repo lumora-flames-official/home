@@ -1,41 +1,8 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CatalogProduct } from '../../types/catalog';
 import type { CartItem, PersistedCartItem } from '../../types/cart';
 import { getProductBySku } from '../../data/catalog';
-
-interface CartContextValue {
-  items: CartItem[];
-  /**
-   * Adds a product to the cart, or increments its quantity if it already exists.
-   *
-   * @param product The candle to add.
-   * @param context Display titles for the commission WhatsApp message.
-   * @param quantity How many to add (default 1). Capped at 99 total.
-   */
-  addItem: (
-    product: CatalogProduct,
-    context: { categoryTitle: string; varietyName: string },
-    quantity?: number
-  ) => void;
-  /** Removes a product from the cart by SKU. */
-  removeItem: (sku: string) => void;
-  /** Sets a product's quantity to an exact value. qty ≤ 0 removes the item. */
-  updateQty: (sku: string, qty: number) => void;
-  /** Empties the cart. */
-  clear: () => void;
-  /** Total number of individual units across all line items. */
-  totalCount: number;
-  /** Sum of (price × qty) for all items, in whole rupees. */
-  totalPrice: number;
-  /** Whether the cart drawer is currently open. */
-  isOpen: boolean;
-  /** Opens the cart drawer. */
-  open: () => void;
-  /** Closes the cart drawer. */
-  close: () => void;
-}
-
-const CartContext = createContext<CartContextValue | null>(null);
+import { CartContext } from './cartState';
 
 const STORAGE_KEY = 'lumora-cart';
 
@@ -161,12 +128,4 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
-};
-
-/** Returns the cart context. Must be called within {@link CartProvider}. */
-// eslint-disable-next-line react-refresh/only-export-components
-export const useCart = (): CartContextValue => {
-  const ctx = useContext(CartContext);
-  if (!ctx) throw new Error('useCart must be used within CartProvider');
-  return ctx;
 };

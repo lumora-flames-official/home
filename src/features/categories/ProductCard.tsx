@@ -4,7 +4,7 @@ import type { CatalogProduct } from '../../types/catalog';
 import { formatPrice } from '../../lib/formatPrice';
 import { cn } from '../../lib/utils';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
-import { useCart } from '../cart/CartContext';
+import { useCart } from '../cart/useCart';
 
 /** Props for {@link ProductCard}. */
 export interface ProductCardProps {

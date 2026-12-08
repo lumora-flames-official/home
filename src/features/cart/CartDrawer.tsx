@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import type { CartItem } from '../../types/cart';
-import { useCart } from './CartContext';
+import { useCart } from './useCart';
 import {
   buildCartCommissionMessage,
   cartWhatsAppLink,
