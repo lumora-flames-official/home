@@ -46,7 +46,7 @@ export const CollectionTabs: React.FC<CollectionTabsProps> = ({ activeCategoryId
   }, [activeCategoryId]);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-20 z-30 flex justify-center px-3 sm:top-24">
+    <div className="pointer-events-none fixed inset-x-0 top-23 z-30 flex justify-center px-3 sm:top-27">
       <nav
         ref={railRef}
         aria-label="Collections"

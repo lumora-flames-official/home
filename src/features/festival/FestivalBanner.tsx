@@ -4,7 +4,7 @@ import { useFestival } from '../../context';
 import { getActiveSale } from '../../lib/pricing';
 
 /** Height of the marquee bar in px. Used to push the navbar down. */
-const BANNER_HEIGHT = 28;
+const BANNER_HEIGHT = 30;
 
 /**
  * Fixed promotional marquee at the very top of the viewport.
@@ -24,7 +24,7 @@ export const FestivalBanner: React.FC = () => {
 
   useEffect(() => {
     if (!display) return;
-    document.documentElement.style.setProperty('--festival-banner-h', `${BANNER_HEIGHT}px`);
+    document.documentElement.style.setProperty('--festival-banner-h', `${(BANNER_HEIGHT)-11}px`);
     return () => {
       document.documentElement.style.removeProperty('--festival-banner-h');
     };

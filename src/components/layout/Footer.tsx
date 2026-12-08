@@ -4,6 +4,7 @@ import { Camera, Users, Bookmark, MessageCircle, Play, Briefcase } from 'lucide-
 import { CANDLE_CATEGORIES } from '../../data/categories';
 import { INSTAGRAM, whatsappLink } from '../../data/contact';
 import { cn } from '../../lib/utils';
+import { useFestival } from '../../context';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
 
 /** An external social destination. */
@@ -60,7 +61,9 @@ const catalogueHref = (): string => `${import.meta.env.BASE_URL}catalog.pdf`;
  * Social icons open in a new tab with `rel="noreferrer"` — without it the target
  * page can read `window.opener`.
  */
-export const Footer: React.FC = () => (
+export const Footer: React.FC = () => {
+  const { isActive: isFestival } = useFestival();
+  return (
   <footer className="mt-24 border-t border-stone-200 bg-stone-100/60 dark:border-stone-800 dark:bg-stone-950/60">
     <div
       className={cn(
@@ -73,8 +76,18 @@ export const Footer: React.FC = () => (
         {/* Brand statement */}
         <div className="space-y-5 lg:col-span-5">
           <p className="flex items-center gap-2 text-lg font-light uppercase tracking-[0.2em]">
-            <span className="font-semibold text-accent">LUMORA</span>
-            <span className="font-extralight text-stone-500 dark:text-stone-400">FLAMES</span>
+            <span className={cn(
+                    'font-semibold',
+                    isFestival ? 'text-accent-secondary' : 'text-accent'
+                  )}
+            >LUMORA</span>
+            <span className={cn(
+                    'font-extralight',
+                    isFestival
+                      ? 'text-accent'
+                      : 'text-stone-900 dark:text-stone-400'
+                  )}
+            >FLAMES</span>
           </p>
           <p
             className={cn(
@@ -178,4 +191,4 @@ export const Footer: React.FC = () => (
       </div>
     </div>
   </footer>
-);
+)};
