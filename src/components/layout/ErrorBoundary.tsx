@@ -57,7 +57,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             DESIGN_TOKENS.glass.card
           )}
         >
-          <div className="inline-flex rounded-full bg-amber-500/10 p-4 text-amber-500">
+          <div className="inline-flex rounded-full bg-accent/10 p-4 text-accent">
             <AlertTriangle className="h-8 w-8" />
           </div>
 
@@ -80,7 +80,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               type="button"
               onClick={this.handleReset}
               className={cn(
-                'rounded-full bg-amber-500 px-7 py-3.5 text-stone-950 transition-colors hover:bg-amber-400',
+                'rounded-full bg-accent px-7 py-3.5 text-stone-950 transition-colors hover:bg-accent-hover',
                 DESIGN_TOKENS.typography.button
               )}
             >
@@ -90,7 +90,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               type="button"
               onClick={() => window.location.assign('/')}
               className={cn(
-                'rounded-full border border-stone-300 px-7 py-3.5 text-stone-700 transition-colors hover:border-amber-500 hover:text-amber-500 dark:border-stone-700 dark:text-stone-300',
+                'rounded-full border border-stone-300 px-7 py-3.5 text-stone-700 transition-colors hover:border-accent hover:text-accent dark:border-stone-700 dark:text-stone-300',
                 DESIGN_TOKENS.typography.button
               )}
             >

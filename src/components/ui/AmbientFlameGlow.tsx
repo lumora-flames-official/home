@@ -33,7 +33,7 @@ export const AmbientFlameGlow: React.FC = () => {
       ref={containerRef}
       className="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-40 dark:opacity-25"
     >
-      <div className="ambient-orb absolute top-1/4 left-10 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl" />
+      <div className="ambient-orb absolute top-1/4 left-10 w-96 h-96 bg-accent/20 rounded-full blur-3xl" />
       <div className="ambient-orb absolute bottom-1/3 right-12 w-[30rem] h-[30rem] bg-orange-500/15 rounded-full blur-3xl" />
     </div>
   );

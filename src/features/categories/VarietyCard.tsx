@@ -35,7 +35,7 @@ export const VarietyCard: React.FC<VarietyCardProps> = ({ category, variety, ind
       )}
     >
       <div className="space-y-3">
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-amber-700 dark:text-amber-400">
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-amber-700 dark:text-accent-hover">
           <Sparkles className="h-3 w-3" aria-hidden="true" />
           {index + 1} / {total}
         </span>
@@ -76,8 +76,8 @@ export const VarietyCard: React.FC<VarietyCardProps> = ({ category, variety, ind
         <Link
           to={{ pathname: '/catalog', hash: buildVarietyHash(category.id, variety.id) }}
           className={cn(
-            'mt-4 inline-flex items-center gap-2 rounded-full bg-amber-500 px-5 py-2.5 text-stone-950 transition-colors hover:bg-amber-400',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-stone-900',
+            'mt-4 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-stone-950 transition-colors hover:bg-accent-hover',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-stone-900',
             DESIGN_TOKENS.typography.button
           )}
         >
@@ -89,8 +89,8 @@ export const VarietyCard: React.FC<VarietyCardProps> = ({ category, variety, ind
           to="/contact"
           state={{ categoryTitle: `${category.title} — ${variety.name}` }}
           className={cn(
-            'mt-4 inline-flex items-center gap-2 rounded-full border border-stone-300 px-5 py-2.5 text-stone-700 transition-colors hover:border-amber-500 hover:text-amber-600',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-stone-700 dark:text-stone-300 dark:hover:text-amber-400 dark:focus-visible:ring-offset-stone-900',
+            'mt-4 inline-flex items-center gap-2 rounded-full border border-stone-300 px-5 py-2.5 text-stone-700 transition-colors hover:border-accent hover:text-accent-dark',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-stone-700 dark:text-stone-300 dark:hover:text-accent-hover dark:focus-visible:ring-offset-stone-900',
             DESIGN_TOKENS.typography.button
           )}
         >

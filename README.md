@@ -1,10 +1,23 @@
 # Lumora Flames
 
-Marketing and catalog site for a handcrafted artisanal candle brand — festive urlis and
-diyas, bespoke fragrance blends, food-mimicking wax sculptures, and raw materials for DIY
-candle makers.
+> Handcrafted artisanal candle brand — festive urlis and diyas, bespoke fragrance blends, food-mimicking wax sculptures, and raw materials for DIY candle makers.
 
-React 19 · Vite 8 · Tailwind v4 · GSAP · deployed to GitHub Pages.
+**[Live Site](<!-- TODO: paste deployed URL here -->)** · React 19 · Vite 8 · Tailwind v4 · GSAP · GitHub Pages
+
+---
+
+## Highlights
+
+- **Festival theming engine** — one config change swaps accent colors, adds decorative overlays (Christmas tree, snowfall, light wires), and applies tiered discounts across the entire site
+- **Discount engine** — struck-through pricing with per-collection tiers (e.g. 15% sitewide + 20% on seasonal), standalone sales without a visual theme change
+- **Adaptive rendering** — full decorative scene on high-end devices, subtle static version on low-end (detected via `navigator.hardwareConcurrency` + `deviceMemory`)
+- **WhatsApp-first conversion** — no backend, no form, no checkout; every CTA opens a pre-typed WhatsApp message with product name, SKU and price
+- **Self-service CMS** — `/update-list` panel writes products to `catalog.json` with WebP photo conversion, SKU minting, and category management
+- **CSS custom property theming** — accent colors resolve through `--color-accent-*` variables, overridden per-festival via a class on `<html>`
+
+---
+
+## Quick Start
 
 ```bash
 export PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH"   # Node 12 is the machine default and breaks every script
@@ -12,8 +25,30 @@ npm install
 npm run dev
 ```
 
-Both deploy workflows gate on all four of `lint`, `format:check`, `test` and `build`. Run
-them before pushing, not just `build`.
+Both deploy workflows gate on all four of `lint`, `format:check`, `test` and `build`. Run them before pushing, not just `build`.
+
+## Festival System
+
+Activate a festival by changing one line:
+
+```ts
+// src/data/festivals.ts
+export const ACTIVE_FESTIVAL_ID: FestivalId | null = 'christmas';
+```
+
+Push. Done. Everything reverts when set back to `null`.
+
+| Festival | Status |
+| --- | --- |
+| Christmas | Shipped — red/green dual accent, Santa cap, tree with blinking lights, gift piles, snowfall, marquee, forced dark mode, tiered discounts |
+| Diwali | Planned — warm orange/gold palette, diya decorations |
+| Holi | Planned — multicolor splash, vibrant accent |
+| Navratri | Planned — garba-themed decorations |
+| Eid | Planned |
+
+**Standalone sale** (no theme change): set `STANDALONE_SALE` in `src/data/saleConfig.ts`.
+
+**Seasonal products**: products in Exclusive Seasonal Releases carry a `festivalTag` — when a festival is active, only matching products show.
 
 ---
 
@@ -69,14 +104,15 @@ Uploads are **converted to WebP and capped at 1600px on arrival**, inside those 
 The studio picks a 3 MB phone photo and ~150 KB lands in the repository; nobody has to
 learn what a codec is.
 
-Two invariants the write API enforces, and why:
+Three capabilities the write API provides:
 
 - **A SKU is minted once and never recomputed.** It has already been quoted in WhatsApp
   enquiries the studio has received.
-- **A product's collection and variety cannot be edited.** The SKU encodes both
-  (`BESPOKE-V1-03`), so a move would either renumber a live product code or leave a SKU
-  that lies about where the product sits. Re-filing is delete-and-re-add, which correctly
-  issues a new code. Name, price, fragrance notes and photos *are* all editable.
+- **Products can be moved between collections** via PATCH — images are copied to the new
+  directory, a new SKU is minted, and the old entry is removed.
+- **Seasonal products carry a `festivalTag`** — when filed under Exclusive Seasonal Releases,
+  the CMS requires picking a festival (Christmas, Diwali, etc.). The catalog filters by the
+  active festival at render time.
 
 A product carries a cover `image` plus optional `images` for the gallery in
 `ProductDialog`. Separate fields rather than one array, because the cover is the only image
@@ -154,6 +190,10 @@ the page's own surface. That started as a performance decision (11.39 MB → 0) 
 out to look better, and it is why `VarietyStage` uses ordinary themed colour rather than
 the white-on-photograph it did before.
 
+**Low-end device detection**: `useDeviceCapability()` checks `navigator.hardwareConcurrency`
+and `navigator.deviceMemory` — low-end devices get static candle frame (no rotation) and
+subtle festival decorations instead of the full animated scene.
+
 ---
 
 ## Where to read next
@@ -166,6 +206,7 @@ the white-on-photograph it did before.
 | Any visual work — colour, type, spacing, motion, glass | [`docs/design-system.md`](docs/design-system.md) |
 | Adding or pricing candles; the `/update-list` write API | [`docs/architecture.md#the-publishing-constraint`](docs/architecture.md#the-publishing-constraint), then `src/data/catalog.ts` and `scripts/catalogDevApi.ts` |
 | Building a promotional carousel | [`docs/promoCarousal.md`](docs/promoCarousal.md) |
+| Festival theming — activating, configuring, building new themes | `src/data/festivals/types.ts`, `src/data/festivals/christmas.ts`, `CLAUDE.md` |
 
 `CLAUDE.md` holds the full list of hard rules in one place.
 
@@ -185,6 +226,19 @@ node scripts/convertImages.mjs --write
 the write middleware runs Prettier on every write. `JSON.stringify(…, null, 2)` alone is
 not Prettier-clean: it expands short arrays that Prettier keeps on one line, and the red
 check would land on the *next* push looking unrelated to having added a product.
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | React 19 |
+| Build | Vite 8 |
+| Styling | Tailwind CSS v4 (CSS-first) |
+| Animation | GSAP with `@gsap/react` |
+| Routing | React Router v7 |
+| Images | `vite-imagetools`, Sharp (CMS) |
+| Deployment | GitHub Pages (static) |
+| Testing | Vitest |
 
 ## Known gaps
 

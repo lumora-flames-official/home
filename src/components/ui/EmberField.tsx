@@ -114,7 +114,7 @@ export const EmberField: React.FC<EmberFieldProps> = ({
         return (
           <span
             key={index}
-            className="ember absolute rounded-full bg-amber-400 opacity-0 blur-[1px] dark:bg-amber-300"
+            className="ember absolute rounded-full bg-accent-hover opacity-0 blur-[1px] dark:bg-accent-light"
             style={{
               left: `${leftPct}%`,
               bottom: `${bottomPct}%`,

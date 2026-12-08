@@ -73,8 +73,8 @@
           "Soft Cashmere",
           "Contact for Fragrance customization"
         ],
-        "image": "warmth-wood-basic-packaging.webp",
-        "images": ["warmth-wood-basic-packaging-2.webp", "warmth-wood-basic-packaging-3.webp"]
+        "image": "warmth-wood-basic-packaging-3.webp",
+        "images": ["warmth-wood-basic-packaging-2.webp", "warmth-wood-basic-packaging.webp"]
       },
       {
         "sku": "CONTAINER-V3-02",
@@ -87,11 +87,11 @@
           "Soft Cashmere",
           "Contact for Fragrance customization"
         ],
-        "image": "warmth-wood-green-packaging-box.webp",
+        "image": "warmth-wood-green-packaging-box-4.webp",
         "images": [
           "warmth-wood-green-packaging-box-2.webp",
           "warmth-wood-green-packaging-box-3.webp",
-          "warmth-wood-green-packaging-box-4.webp"
+          "warmth-wood-green-packaging-box.webp"
         ]
       }
     ]
@@ -116,78 +116,9 @@
     ]
   },
   "traditional-festive": {
-    "urli-diya": [
-      {
-        "sku": "TRADITIONAL-V1-01",
-        "name": "Casino Cards Urli Collection",
-        "priceInr": 1099,
-        "fragrance": [
-          "Playing cards embedded in golden soy wax over a polished lotus urli bowl collection in  4 fragrances",
-          "Sandal",
-          "Whiskey",
-          "British Rose",
-          "Lemon Grass"
-        ],
-        "image": "casino-cards-urli-collection.webp",
-        "images": ["casino-cards-urli-collection-2.webp"]
-      },
-      {
-        "sku": "TRADITIONAL-V1-02",
-        "name": "Single Crimson Ruby Roses Urli",
-        "priceInr": 299,
-        "fragrance": [
-          "Hand-poured cream wax adorned with vibrant red sculpted roses and lush green leaves",
-          "English Rose & Velvet Musk"
-        ],
-        "image": "single-crimson-ruby-roses-urli.webp"
-      },
-      {
-        "sku": "TRADITIONAL-V1-03",
-        "name": "Set of 4: Crimson Ruby Rose",
-        "priceInr": 1000,
-        "fragrance": [
-          "Hand-poured cream wax adorned with vibrant red sculpted roses and lush green leaves",
-          "Set of 4",
-          "English Rose & Velvet Musk"
-        ],
-        "image": "set-of-4-crimson-ruby-rose.webp"
-      },
-      {
-        "sku": "TRADITIONAL-V1-04",
-        "name": "Set of 4 - Nutty Indulgence / Cashew & Almond Luxe",
-        "priceInr": 1000,
-        "fragrance": [
-          "A playful decorative candle topped with realistic wax cashews and almonds for a rich textured look",
-          "Roasted Vanilla",
-          "Warm Caramel"
-        ],
-        "image": "set-of-4-nutty-indulgence-cashew-almond-luxe.webp"
-      },
-      {
-        "sku": "TRADITIONAL-V1-05",
-        "name": "Set of 2 - Golden Serenade (Sunflower & Gold Flakes)",
-        "priceInr": 649,
-        "fragrance": [
-          "Elegant cream candles embellished with radiant gold leaf flakes and a statement handcrafted sunflower",
-          "Honeyed Amber",
-          "Wild Jasmine"
-        ],
-        "image": "set-of-2-golden-serenade-sunflower-gold-flakes.webp"
-      },
-      {
-        "sku": "TRADITIONAL-V1-06",
-        "name": "Single - Lotus Pond Serenity",
-        "priceInr": 349,
-        "fragrance": [
-          "A serene aquamarine pond scene complete with delicate pink lotus flowers lily pads and a tiny wooden boat",
-          "Lotus Blossom & White Tea"
-        ],
-        "image": "single-lotus-pond-serenity.webp"
-      }
-    ],
     "exclusive-seasonal-releases": [
       {
-        "sku": "TRADITIONAL-V3-01",
+        "sku": "Traditional-V1-01",
         "name": "Noël Velours Crimson Green",
         "priceInr": 349,
         "fragrance": [
@@ -197,10 +128,11 @@
           "Cinnamon Bark & Roasted Hazelnut"
         ],
         "image": "no-l-velours-crimson-green.webp",
-        "images": ["no-l-velours-crimson-green-2.webp"]
+        "images": ["no-l-velours-crimson-green-2.webp"],
+        "festivalTag": "christmas"
       },
       {
-        "sku": "TRADITIONAL-V3-02",
+        "sku": "Traditional-V1-02",
         "name": "Winterberry Snowglobe",
         "priceInr": 399,
         "fragrance": [
@@ -211,10 +143,11 @@
           "Cinnamon Bark & Roasted Hazelnut"
         ],
         "image": "winterberry-snowglobe.webp",
-        "images": ["winterberry-snowglobe-2.webp"]
+        "images": ["winterberry-snowglobe-2.webp"],
+        "festivalTag": "christmas"
       },
       {
-        "sku": "TRADITIONAL-V3-03",
+        "sku": "Traditional-V1-03",
         "name": "Noël Velours - Set of 6",
         "priceInr": 1499,
         "fragrance": [
@@ -222,10 +155,11 @@
           "Cashmere & Sandalwood",
           "Cinnamon Bark & Roasted Hazelnut"
         ],
-        "image": "no-l-velours-set-of-6.webp"
+        "image": "no-l-velours-set-of-6.webp",
+        "festivalTag": "christmas"
       },
       {
-        "sku": "TRADITIONAL-V3-04",
+        "sku": "Traditional-V1-04",
         "name": "Winterberry Snowglobe - Set of 6",
         "priceInr": 1799,
         "fragrance": [
@@ -235,18 +169,20 @@
           "Cashmere & Sandalwood",
           "Cinnamon Bark & Roasted Hazelnut"
         ],
-        "image": "winterberry-snowglobe-set-of-6.webp"
+        "image": "winterberry-snowglobe-set-of-6.webp",
+        "festivalTag": "christmas"
       },
       {
-        "sku": "TRADITIONAL-V3-05",
+        "sku": "Traditional-V1-05",
         "name": "Fireside Cream",
         "priceInr": 649,
         "fragrance": ["Creamy vanilla bean", "cinnamon bark", "sandalwood", "amber"],
         "image": "fireside-cream.webp",
-        "images": ["fireside-cream-2.webp"]
+        "images": ["fireside-cream-2.webp"],
+        "festivalTag": "christmas"
       },
       {
-        "sku": "TRADITIONAL-V3-06",
+        "sku": "Traditional-V1-06",
         "name": "Winter Orchard (Medium Burgandy)",
         "priceInr": 549,
         "fragrance": [
@@ -258,18 +194,20 @@
           "whiskey"
         ],
         "image": "winter-orchard-medium-burgandy.webp",
-        "images": ["winter-orchard-medium-burgandy-2.webp"]
+        "images": ["winter-orchard-medium-burgandy-2.webp"],
+        "festivalTag": "christmas"
       },
       {
-        "sku": "TRADITIONAL-V3-07",
+        "sku": "Traditional-V1-07",
         "name": "Winter Forest (Short Green)",
         "priceInr": 449,
         "fragrance": ["green tea", "cucumber", "pine", "basil", "fig leaf", "green apple"],
         "image": "winter-forest-short-green.webp",
-        "images": ["winter-forest-short-green-2.webp"]
+        "images": ["winter-forest-short-green-2.webp"],
+        "festivalTag": "christmas"
       },
       {
-        "sku": "TRADITIONAL-V3-08",
+        "sku": "Traditional-V1-08",
         "name": "Season's Greetings Pillar Set",
         "priceInr": 1599,
         "fragrance": [
@@ -279,7 +217,81 @@
           "Cream Tall - Creamy vanilla bean | cinnamon bark | sandalwood | amber"
         ],
         "image": "season-s-greetings-pillar-set.webp",
-        "images": ["season-s-greetings-pillar-set-2.webp"]
+        "images": ["season-s-greetings-pillar-set-2.webp"],
+        "festivalTag": "christmas"
+      },
+      {
+        "sku": "Traditional-V1-09",
+        "name": "Casino Cards Urli Collection",
+        "priceInr": 1099,
+        "fragrance": [
+          "Playing cards embedded in golden soy wax over a polished lotus urli bowl collection in  4 fragrances",
+          "Sandal",
+          "Whiskey",
+          "British Rose",
+          "Lemon Grass"
+        ],
+        "image": "casino-cards-urli-collection.webp",
+        "images": ["casino-cards-urli-collection-2.webp"],
+        "festivalTag": "diwali"
+      },
+      {
+        "sku": "Traditional-V1-10",
+        "name": "Single Crimson Ruby Roses Urli",
+        "priceInr": 299,
+        "fragrance": [
+          "Hand-poured cream wax adorned with vibrant red sculpted roses and lush green leaves",
+          "English Rose & Velvet Musk"
+        ],
+        "image": "single-crimson-ruby-roses-urli.webp",
+        "festivalTag": "diwali"
+      },
+      {
+        "sku": "Traditional-V1-11",
+        "name": "Set of 4: Crimson Ruby Rose",
+        "priceInr": 1000,
+        "fragrance": [
+          "Hand-poured cream wax adorned with vibrant red sculpted roses and lush green leaves",
+          "Set of 4",
+          "English Rose & Velvet Musk"
+        ],
+        "image": "set-of-4-crimson-ruby-rose.webp",
+        "festivalTag": "diwali"
+      },
+      {
+        "sku": "Traditional-V1-12",
+        "name": "Set of 4 - Nutty Indulgence / Cashew & Almond Luxe",
+        "priceInr": 1000,
+        "fragrance": [
+          "A playful decorative candle topped with realistic wax cashews and almonds for a rich textured look",
+          "Roasted Vanilla",
+          "Warm Caramel"
+        ],
+        "image": "set-of-4-nutty-indulgence-cashew-almond-luxe.webp",
+        "festivalTag": "diwali"
+      },
+      {
+        "sku": "Traditional-V1-13",
+        "name": "Set of 2 - Golden Serenade (Sunflower & Gold Flakes)",
+        "priceInr": 649,
+        "fragrance": [
+          "Elegant cream candles embellished with radiant gold leaf flakes and a statement handcrafted sunflower",
+          "Honeyed Amber",
+          "Wild Jasmine"
+        ],
+        "image": "set-of-2-golden-serenade-sunflower-gold-flakes.webp",
+        "festivalTag": "diwali"
+      },
+      {
+        "sku": "Traditional-V1-14",
+        "name": "Single - Lotus Pond Serenity",
+        "priceInr": 349,
+        "fragrance": [
+          "A serene aquamarine pond scene complete with delicate pink lotus flowers lily pads and a tiny wooden boat",
+          "Lotus Blossom & White Tea"
+        ],
+        "image": "single-lotus-pond-serenity.webp",
+        "festivalTag": "diwali"
       }
     ]
   }

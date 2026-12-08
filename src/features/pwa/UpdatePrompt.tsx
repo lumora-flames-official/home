@@ -38,8 +38,8 @@ export const UpdatePrompt: React.FC = () => {
         type="button"
         onClick={() => updateServiceWorker(true)}
         className={cn(
-          'rounded-full bg-amber-500 px-4 py-1.5 text-stone-950 transition-colors hover:bg-amber-400',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 dark:focus-visible:ring-offset-stone-100',
+          'rounded-full bg-accent px-4 py-1.5 text-stone-950 transition-colors hover:bg-accent-hover',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900 dark:focus-visible:ring-offset-stone-100',
           DESIGN_TOKENS.typography.button
         )}
       >
@@ -50,7 +50,7 @@ export const UpdatePrompt: React.FC = () => {
         type="button"
         onClick={() => setNeedRefresh(false)}
         aria-label="Dismiss update notification"
-        className="text-stone-400 transition-colors hover:text-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded dark:text-stone-500 dark:hover:text-stone-800"
+        className="text-stone-400 transition-colors hover:text-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded dark:text-stone-500 dark:hover:text-stone-800"
       >
         ✕
       </button>

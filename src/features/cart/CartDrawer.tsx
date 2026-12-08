@@ -22,6 +22,7 @@ import {
   type DeliveryAddress,
 } from '../../lib/cartWhatsApp';
 import { formatPrice } from '../../lib/formatPrice';
+import { getEffectivePrice } from '../../lib/pricing';
 import { cn } from '../../lib/utils';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
 import { isInAppBrowser } from '../../lib/webview';
@@ -53,7 +54,7 @@ const CartItemRow: React.FC<CartItemRowProps> = ({ item, onRemove, onUpdateQty }
           type="button"
           onClick={() => onRemove(item.product.sku)}
           aria-label={`Remove ${item.product.name}`}
-          className="shrink-0 rounded p-1 text-stone-400 transition-colors hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+          className="shrink-0 rounded p-1 text-stone-400 transition-colors hover:text-red-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -65,7 +66,7 @@ const CartItemRow: React.FC<CartItemRowProps> = ({ item, onRemove, onUpdateQty }
             type="button"
             onClick={() => onUpdateQty(item.product.sku, item.quantity - 1)}
             aria-label={`Decrease quantity of ${item.product.name}`}
-            className="grid h-7 w-7 place-items-center rounded-full text-stone-600 transition-colors hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-stone-400 dark:hover:text-stone-100"
+            className="grid h-7 w-7 place-items-center rounded-full text-stone-600 transition-colors hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:text-stone-400 dark:hover:text-stone-100"
           >
             <Minus className="h-3 w-3" aria-hidden="true" />
           </button>
@@ -76,13 +77,13 @@ const CartItemRow: React.FC<CartItemRowProps> = ({ item, onRemove, onUpdateQty }
             type="button"
             onClick={() => onUpdateQty(item.product.sku, Math.min(item.quantity + 1, 99))}
             aria-label={`Increase quantity of ${item.product.name}`}
-            className="grid h-7 w-7 place-items-center rounded-full text-stone-600 transition-colors hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-stone-400 dark:hover:text-stone-100"
+            className="grid h-7 w-7 place-items-center rounded-full text-stone-600 transition-colors hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:text-stone-400 dark:hover:text-stone-100"
           >
             <Plus className="h-3 w-3" aria-hidden="true" />
           </button>
         </div>
         <span className="text-sm font-light tabular-nums">
-          {formatPrice(item.product.priceInr * item.quantity)}
+          {formatPrice(getEffectivePrice(item.product).final * item.quantity)}
         </span>
       </div>
     </div>
@@ -148,7 +149,7 @@ const AddressStep: React.FC<AddressStepProps> = ({
   const inputClass =
     'w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-light ' +
     'placeholder:text-stone-400 transition-colors ' +
-    'focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent ' +
+    'focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent ' +
     'dark:border-stone-700 dark:bg-stone-900 dark:placeholder:text-stone-600';
 
   const labelClass =
@@ -161,7 +162,7 @@ const AddressStep: React.FC<AddressStepProps> = ({
           type="button"
           onClick={onBack}
           aria-label="Back to cart"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-300 text-stone-600 transition-colors hover:border-amber-500 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-stone-700 dark:text-stone-400"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-300 text-stone-600 transition-colors hover:border-accent hover:text-accent-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-stone-700 dark:text-stone-400"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -175,7 +176,7 @@ const AddressStep: React.FC<AddressStepProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close cart"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-300 text-stone-600 transition-colors hover:border-amber-500 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-stone-700 dark:text-stone-400"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-300 text-stone-600 transition-colors hover:border-accent hover:text-accent-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-stone-700 dark:text-stone-400"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -304,8 +305,8 @@ const AddressStep: React.FC<AddressStepProps> = ({
           <button
             type="submit"
             className={cn(
-              'inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber-500 px-6 py-3.5 text-stone-950 transition-colors hover:bg-amber-400',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+              'inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-stone-950 transition-colors hover:bg-accent-hover',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
               DESIGN_TOKENS.typography.button
             )}
           >
@@ -360,7 +361,7 @@ const ConfirmStep: React.FC<ConfirmStepProps> = ({
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 border-b border-stone-200/70 p-4 dark:border-stone-800/70">
-        <Send className="h-5 w-5 shrink-0 text-amber-500" aria-hidden="true" />
+        <Send className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-light tracking-tight">Confirm your order</h2>
         </div>
@@ -368,15 +369,15 @@ const ConfirmStep: React.FC<ConfirmStepProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close cart"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-300 text-stone-600 transition-colors hover:border-amber-500 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-stone-700 dark:text-stone-400"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-300 text-stone-600 transition-colors hover:border-accent hover:text-accent-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-stone-700 dark:text-stone-400"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center gap-5 p-6 text-center">
-        <div className="grid h-16 w-16 place-items-center rounded-full bg-amber-100 dark:bg-amber-500/10">
-          <Send className="h-7 w-7 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+        <div className="grid h-16 w-16 place-items-center rounded-full bg-amber-100 dark:bg-accent/10">
+          <Send className="h-7 w-7 text-accent-dark dark:text-accent-hover" aria-hidden="true" />
         </div>
 
         <div className="space-y-2">
@@ -392,8 +393,8 @@ const ConfirmStep: React.FC<ConfirmStepProps> = ({
             type="button"
             onClick={onConfirmed}
             className={cn(
-              'inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber-500 px-6 py-3.5 text-stone-950 transition-colors hover:bg-amber-400',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+              'inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-stone-950 transition-colors hover:bg-accent-hover',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
               DESIGN_TOKENS.typography.button
             )}
           >
@@ -407,9 +408,9 @@ const ConfirmStep: React.FC<ConfirmStepProps> = ({
             rel="noreferrer"
             className={cn(
               'inline-flex w-full items-center justify-center gap-2 rounded-full border border-stone-300 px-6 py-3 text-stone-900 transition-colors',
-              'hover:border-amber-500 hover:text-amber-600',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50',
-              'dark:border-stone-700 dark:text-stone-100 dark:hover:border-amber-500 dark:hover:text-amber-400 dark:focus-visible:ring-offset-stone-950',
+              'hover:border-accent hover:text-accent-dark',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50',
+              'dark:border-stone-700 dark:text-stone-100 dark:hover:border-accent dark:hover:text-accent-hover dark:focus-visible:ring-offset-stone-950',
               DESIGN_TOKENS.typography.button
             )}
           >
@@ -422,9 +423,9 @@ const ConfirmStep: React.FC<ConfirmStepProps> = ({
             onClick={handleCopy}
             className={cn(
               'inline-flex w-full items-center justify-center gap-2 rounded-full border border-stone-300 px-6 py-3 text-stone-900 transition-colors',
-              'hover:border-amber-500 hover:text-amber-600',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50',
-              'dark:border-stone-700 dark:text-stone-100 dark:hover:border-amber-500 dark:hover:text-amber-400 dark:focus-visible:ring-offset-stone-950',
+              'hover:border-accent hover:text-accent-dark',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50',
+              'dark:border-stone-700 dark:text-stone-100 dark:hover:border-accent dark:hover:text-accent-hover dark:focus-visible:ring-offset-stone-950',
               DESIGN_TOKENS.typography.button
             )}
           >
@@ -445,14 +446,14 @@ const ConfirmStep: React.FC<ConfirmStepProps> = ({
         {showDraftWarning ? (
           <div
             role="alert"
-            className="w-full space-y-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-4 dark:border-amber-700/50 dark:bg-amber-950/30"
+            className="w-full space-y-3 rounded-xl border border-accent-light bg-amber-50 px-4 py-4 dark:border-amber-700/50 dark:bg-amber-950/30"
           >
             <div className="flex items-start gap-2">
               <AlertTriangle
-                className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                className="mt-0.5 h-4 w-4 shrink-0 text-accent-dark dark:text-accent-hover"
                 aria-hidden="true"
               />
-              <p className="text-xs leading-relaxed text-amber-800 dark:text-amber-300">
+              <p className="text-xs leading-relaxed text-amber-800 dark:text-accent-light">
                 WhatsApp keeps the previous message as a draft. Before resending, open WhatsApp and
                 clear the old text from the compose box — otherwise your updated order will not
                 replace it. You can also use "Copy order text" above and paste it yourself.
@@ -465,9 +466,9 @@ const ConfirmStep: React.FC<ConfirmStepProps> = ({
                 onRetry();
               }}
               className={cn(
-                'inline-flex w-full items-center justify-center gap-2 rounded-full border border-amber-400 bg-amber-500/10 px-4 py-2.5 text-amber-800 transition-colors',
-                'hover:bg-amber-500/20',
-                'dark:border-amber-600/50 dark:text-amber-300 dark:hover:bg-amber-500/20',
+                'inline-flex w-full items-center justify-center gap-2 rounded-full border border-accent-hover bg-accent/10 px-4 py-2.5 text-amber-800 transition-colors',
+                'hover:bg-accent/20',
+                'dark:border-accent-dark/50 dark:text-accent-light dark:hover:bg-accent/20',
                 DESIGN_TOKENS.typography.button
               )}
             >
@@ -514,7 +515,7 @@ const CartStep: React.FC<CartStepProps> = ({
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 border-b border-stone-200/70 p-4 dark:border-stone-800/70">
-        <ShoppingBag className="h-5 w-5 shrink-0 text-amber-500" aria-hidden="true" />
+        <ShoppingBag className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-light tracking-tight">Your Cart</h2>
           {totalCount > 0 && (
@@ -527,7 +528,7 @@ const CartStep: React.FC<CartStepProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close cart"
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-300 text-stone-600 transition-colors hover:border-amber-500 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-stone-700 dark:text-stone-400"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-300 text-stone-600 transition-colors hover:border-accent hover:text-accent-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-stone-700 dark:text-stone-400"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -539,10 +540,10 @@ const CartStep: React.FC<CartStepProps> = ({
           className="flex items-start gap-2 border-b border-amber-200/70 bg-amber-50 px-4 py-3 dark:border-amber-900/30 dark:bg-amber-950/20"
         >
           <ExternalLink
-            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-dark dark:text-accent-hover"
             aria-hidden="true"
           />
-          <p className="text-[0.7rem] leading-relaxed text-amber-800 dark:text-amber-300">
+          <p className="text-[0.7rem] leading-relaxed text-amber-800 dark:text-accent-light">
             You're browsing inside an app. Open this site in your browser to keep your cart when you
             switch to WhatsApp.
           </p>
@@ -584,8 +585,8 @@ const CartStep: React.FC<CartStepProps> = ({
             type="button"
             onClick={onCommission}
             className={cn(
-              'inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber-500 px-6 py-3.5 text-stone-950 transition-colors hover:bg-amber-400',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+              'inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-stone-950 transition-colors hover:bg-accent-hover',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
               DESIGN_TOKENS.typography.button
             )}
           >

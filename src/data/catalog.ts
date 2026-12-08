@@ -2,7 +2,10 @@ import type { Category } from '../types/category';
 import type { CatalogData, CatalogProduct, StoredProduct } from '../types/catalog';
 import { CANDLE_CATEGORIES } from './categories';
 import { catalogImageUrl } from './catalogImages';
+import { ACTIVE_FESTIVAL } from './festivals';
 import catalogJson from './catalog.json';
+
+const SEASONAL_VARIETY = 'exclusive-seasonal-releases';
 
 /**
  * The product catalog — individual candles, listed beneath their variety on
@@ -76,7 +79,14 @@ export const getVarietyProducts = (
   const stored = CATALOG[categoryId]?.[varietyId];
   if (!stored || stored.length === 0) return NONE;
 
-  return stored.map((product) => hydrate(product, categoryId, varietyId));
+  const activeFestivalId = ACTIVE_FESTIVAL?.id;
+  const filtered =
+    varietyId === SEASONAL_VARIETY && activeFestivalId
+      ? stored.filter((p) => p.festivalTag === activeFestivalId)
+      : stored;
+  if (filtered.length === 0) return NONE;
+
+  return filtered.map((product) => hydrate(product, categoryId, varietyId));
 };
 
 /**

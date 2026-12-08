@@ -5,6 +5,40 @@
 
 @theme {
   --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  /* Accent palette — defaults to amber. Festivals override via `.festival-<id>` on <html>. */
+  --color-accent: oklch(76.9% 0.188 70.08);
+  --color-accent-hover: oklch(82.8% 0.189 84.429);
+  --color-accent-dark: oklch(66.6% 0.179 58.318);
+  --color-accent-light: oklch(87.9% 0.169 91.605);
+
+  /* Secondary accent — defaults to same as primary. Festivals may diverge (e.g. green for Christmas). */
+  --color-accent-secondary: oklch(76.9% 0.188 70.08);
+  --color-accent-secondary-hover: oklch(82.8% 0.189 84.429);
+}
+
+/* Festival colour overrides — same mechanism as `.dark`. */
+.festival-christmas {
+  --color-accent: oklch(57.7% 0.245 27.325);
+  --color-accent-hover: oklch(63.7% 0.237 25.331);
+  --color-accent-dark: oklch(50.5% 0.213 27.518);
+  --color-accent-light: oklch(80.8% 0.114 19.571);
+  --color-accent-secondary: oklch(62.7% 0.194 149.214);
+  --color-accent-secondary-hover: oklch(72.3% 0.219 149.579);
+}
+
+/* Christmas dark-mode text overrides: headings greener, paragraphs brighter. */
+.festival-christmas.dark h1,
+.festival-christmas.dark h2,
+.festival-christmas.dark h3,
+.festival-christmas.dark h4 {
+  --tw-text-opacity: 1;
+  color: oklch(52.7% 0.154 150.069);
+}
+.festival-christmas.dark p,
+.festival-christmas.dark .text-stone-400 {
+  --tw-text-opacity: 1;
+  color: oklch(92.3% 0.003 48.717);
 }
 
 @layer base {

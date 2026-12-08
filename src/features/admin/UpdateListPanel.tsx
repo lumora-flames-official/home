@@ -1,7 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Loader2, Pencil, Save, Search, Trash2, Upload, X } from 'lucide-react';
 import { CANDLE_CATEGORIES } from '../../data/categories';
+import type { FestivalId } from '../../data/festivals/types';
 import type { CatalogData, StoredProduct } from '../../types/catalog';
+
+const FESTIVAL_OPTIONS: { id: FestivalId; label: string }[] = [
+  { id: 'christmas', label: 'Christmas' },
+  { id: 'diwali', label: 'Diwali' },
+  { id: 'holi', label: 'Holi' },
+  { id: 'navratri', label: 'Navratri' },
+];
 import { formatPrice } from '../../lib/formatPrice';
 import { cn } from '../../lib/utils';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -137,6 +145,7 @@ interface FormValues {
    */
   categoryId: string | null;
   varietyId: string | null;
+  festivalTag: string | null;
 }
 
 /**
@@ -149,7 +158,10 @@ export const UpdateListPanel: React.FC = () => {
 
   const [products, setProducts] = useState<ListedProduct[]>([]);
   const [categoryId, setCategoryId] = useState(CANDLE_CATEGORIES[0].id);
+  const [varietyIdState, setVarietyIdState] = useState('');
   const [editing, setEditing] = useState<ListedProduct | null>(null);
+  const [editCategoryId, setEditCategoryId] = useState('');
+  const [editVarietyIdState, setEditVarietyIdState] = useState('');
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ tone: 'ok' | 'error'; message: string } | null>(null);
@@ -161,6 +173,9 @@ export const UpdateListPanel: React.FC = () => {
    */
   const varieties =
     CANDLE_CATEGORIES.find((candidate) => candidate.id === categoryId)?.subCategories ?? [];
+
+  const editVarieties =
+    CANDLE_CATEGORIES.find((candidate) => candidate.id === editCategoryId)?.subCategories ?? [];
 
   /**
    * Reads the current catalog. Deliberately free of `setState` so it can be shared
@@ -232,8 +247,9 @@ export const UpdateListPanel: React.FC = () => {
       files: data
         .getAll('images')
         .filter((entry): entry is File => entry instanceof File && entry.size > 0),
-      categoryId: readOptional('categoryId'),
-      varietyId: readOptional('varietyId'),
+      categoryId: readOptional('categoryId') ?? readOptional('editCategoryId'),
+      varietyId: readOptional('varietyId') ?? readOptional('editVarietyId'),
+      festivalTag: readOptional('festivalTag') ?? readOptional('editFestivalTag'),
     };
   };
 
@@ -244,6 +260,29 @@ export const UpdateListPanel: React.FC = () => {
 
     void run(async () => {
       if (target) {
+        const isMove =
+          values.categoryId !== target.categoryId || values.varietyId !== target.varietyId;
+
+        if (isMove) {
+          const response = await fetch(`/api/catalog/${encodeURIComponent(target.sku)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              categoryId: values.categoryId,
+              varietyId: values.varietyId,
+              ...(values.festivalTag ? { festivalTag: values.festivalTag } : {}),
+            }),
+          });
+          const payload = (await response.json()) as {
+            sku?: string;
+            oldSku?: string;
+            error?: string;
+          };
+          if (!response.ok) throw new Error(payload.error ?? 'Move failed.');
+          setEditing(null);
+          return `Moved ${target.sku} → ${payload.sku}. Old SKU retired. Commit to publish.`;
+        }
+
         const response = await fetch(`/api/catalog/${encodeURIComponent(target.sku)}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -251,9 +290,8 @@ export const UpdateListPanel: React.FC = () => {
             name: values.name,
             priceInr: values.priceInr,
             fragrance: values.fragrance,
-            // Only sent when files were chosen; the API leaves the gallery alone when
-            // the key is absent, so "nothing picked" means "keep the current photos".
             ...(values.files.length > 0 ? { images: await toUploads(values.files) } : {}),
+            ...(values.festivalTag !== undefined ? { festivalTag: values.festivalTag ?? '' } : {}),
           }),
         });
 
@@ -276,6 +314,7 @@ export const UpdateListPanel: React.FC = () => {
           priceInr: values.priceInr,
           fragrance: values.fragrance,
           images: await toUploads(values.files),
+          ...(values.festivalTag ? { festivalTag: values.festivalTag } : {}),
         }),
       });
 
@@ -290,6 +329,8 @@ export const UpdateListPanel: React.FC = () => {
   /** Loads a product into the form and brings the form into view. */
   const handleEdit = (product: ListedProduct): void => {
     setEditing(product);
+    setEditCategoryId(product.categoryId);
+    setEditVarietyIdState(product.varietyId);
     setStatus(null);
     // The list can be long, so the form is often off-screen above; without this the
     // Edit button would look like it did nothing.
@@ -358,13 +399,11 @@ export const UpdateListPanel: React.FC = () => {
   });
 
   const fieldClasses =
-    'w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm font-light text-stone-900 outline-none focus-visible:border-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500/40 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100';
+    'w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm font-light text-stone-900 outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100';
   const labelClasses =
     'block space-y-1.5 text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400';
-  const readOnlyClasses =
-    'w-full rounded-xl border border-dashed border-stone-300 bg-stone-100 px-3.5 py-2.5 text-sm font-light text-stone-500 dark:border-stone-700 dark:bg-stone-900/60 dark:text-stone-400';
   const rowButtonClasses =
-    'rounded-full border border-stone-300 px-3 py-1 text-xs uppercase tracking-wider text-stone-700 transition-colors hover:border-amber-500 disabled:opacity-50 dark:border-stone-700 dark:text-stone-300';
+    'rounded-full border border-stone-300 px-3 py-1 text-xs uppercase tracking-wider text-stone-700 transition-colors hover:border-accent disabled:opacity-50 dark:border-stone-700 dark:text-stone-300';
 
   return (
     <div className="space-y-14 pb-24">
@@ -395,7 +434,7 @@ export const UpdateListPanel: React.FC = () => {
           className={cn(
             'rounded-xl border px-4 py-3 text-sm font-light',
             status.tone === 'ok'
-              ? 'border-amber-500/40 bg-amber-500/10 text-stone-800 dark:text-stone-200'
+              ? 'border-accent/40 bg-accent/10 text-stone-800 dark:text-stone-200'
               : 'border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300'
           )}
         >
@@ -438,18 +477,61 @@ export const UpdateListPanel: React.FC = () => {
         >
           {editing ? (
             <>
-              <div className={labelClasses}>
+              <label className={labelClasses}>
                 <span>Collection</span>
-                <p className={readOnlyClasses}>{editing.categoryTitle}</p>
-              </div>
-              <div className={labelClasses}>
+                <select
+                  name="editCategoryId"
+                  defaultValue={editing.categoryId}
+                  onChange={(event) => setEditCategoryId(event.target.value)}
+                  className={fieldClasses}
+                >
+                  {CANDLE_CATEGORIES.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className={labelClasses}>
                 <span>Variety</span>
-                <p className={readOnlyClasses}>{editing.varietyName}</p>
-              </div>
-              <p className="text-xs font-light normal-case tracking-normal text-stone-500 sm:col-span-2 dark:text-stone-400">
-                Filing can&apos;t be changed here — the SKU encodes it and SKUs are never reissued.
-                To move this candle, delete it and add it again.
-              </p>
+                <select
+                  key={editCategoryId}
+                  name="editVarietyId"
+                  defaultValue={editing.varietyId}
+                  onChange={(e) => setEditVarietyIdState(e.target.value)}
+                  className={fieldClasses}
+                >
+                  {editVarieties.map((variety) => (
+                    <option key={variety.id} value={variety.id}>
+                      {variety.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {(editCategoryId !== editing.categoryId ||
+                editVarietyIdState !== editing.varietyId) && (
+                <p className="text-xs font-semibold normal-case tracking-normal text-accent sm:col-span-2">
+                  Moving to a different collection or variety mints a new SKU. Old SKU (
+                  {editing.sku}) will be retired.
+                </p>
+              )}
+              {editVarietyIdState === 'exclusive-seasonal-releases' && (
+                <label className={labelClasses}>
+                  <span>Festival</span>
+                  <select
+                    name="editFestivalTag"
+                    defaultValue={editing.festivalTag ?? ''}
+                    className={fieldClasses}
+                  >
+                    <option value="">Select festival…</option>
+                    {FESTIVAL_OPTIONS.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </>
           ) : (
             <>
@@ -458,7 +540,10 @@ export const UpdateListPanel: React.FC = () => {
                 <select
                   name="categoryId"
                   value={categoryId}
-                  onChange={(event) => setCategoryId(event.target.value)}
+                  onChange={(event) => {
+                    setCategoryId(event.target.value);
+                    setVarietyIdState('');
+                  }}
                   className={fieldClasses}
                 >
                   {CANDLE_CATEGORIES.map((category) => (
@@ -473,7 +558,12 @@ export const UpdateListPanel: React.FC = () => {
                 <span>Variety</span>
                 {/* Keyed on the collection so switching resets the selection to that
                     collection's first variety instead of keeping a stale index. */}
-                <select key={categoryId} name="varietyId" className={fieldClasses}>
+                <select
+                  key={categoryId}
+                  name="varietyId"
+                  className={fieldClasses}
+                  onChange={(e) => setVarietyIdState(e.target.value)}
+                >
                   {varieties.map((variety) => (
                     <option key={variety.id} value={variety.id}>
                       {variety.name}
@@ -481,6 +571,20 @@ export const UpdateListPanel: React.FC = () => {
                   ))}
                 </select>
               </label>
+
+              {varietyIdState === 'exclusive-seasonal-releases' && (
+                <label className={labelClasses}>
+                  <span>Festival</span>
+                  <select name="festivalTag" required className={fieldClasses}>
+                    <option value="">Select festival…</option>
+                    {FESTIVAL_OPTIONS.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </>
           )}
 
@@ -564,8 +668,8 @@ export const UpdateListPanel: React.FC = () => {
               type="submit"
               disabled={busy}
               className={cn(
-                'inline-flex items-center gap-2.5 rounded-full bg-amber-500 px-7 py-3.5 text-stone-950 transition-colors hover:bg-amber-400 disabled:opacity-50',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+                'inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-3.5 text-stone-950 transition-colors hover:bg-accent-hover disabled:opacity-50',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
                 DESIGN_TOKENS.typography.button
               )}
             >
@@ -627,7 +731,7 @@ export const UpdateListPanel: React.FC = () => {
                   'flex flex-wrap items-center gap-x-4 gap-y-2 py-4 text-sm font-light',
                   // Marks which row the form is currently holding, so a scrolled-away
                   // form doesn't leave you guessing what you're editing.
-                  editing?.sku === product.sku && 'bg-amber-500/5'
+                  editing?.sku === product.sku && 'bg-accent/5'
                 )}
               >
                 <span className="w-36 shrink-0 text-xs tabular-nums text-stone-500 dark:text-stone-400">

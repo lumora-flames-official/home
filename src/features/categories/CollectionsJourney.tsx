@@ -620,8 +620,8 @@ export const CollectionsJourney: React.FC = () => {
                         className={cn(
                           'h-1.5 rounded-full transition-all duration-500',
                           index === activeIndex
-                            ? 'w-12 bg-amber-500'
-                            : 'w-5 bg-stone-300 group-hover:bg-amber-500/70 dark:bg-white/30 dark:group-hover:bg-amber-400/70'
+                            ? 'w-12 bg-accent'
+                            : 'w-5 bg-stone-300 group-hover:bg-accent/70 dark:bg-white/30 dark:group-hover:bg-accent-hover/70'
                         )}
                       />
                     </button>

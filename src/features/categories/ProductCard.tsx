@@ -2,6 +2,8 @@ import React from 'react';
 import { ImageIcon, Send, ShoppingBag } from 'lucide-react';
 import type { CatalogProduct } from '../../types/catalog';
 import { formatPrice } from '../../lib/formatPrice';
+import { getEffectivePrice } from '../../lib/pricing';
+import { PriceDisplay } from '../../components/ui/PriceDisplay';
 import { cn } from '../../lib/utils';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
 import { useCart } from '../cart/useCart';
@@ -72,15 +74,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const extraShots = product.imageUrls.length - 1;
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={() => onOpen(product)}
-      // The visible text is a name and a price; on its own that does not say that
-      // activating this opens anything.
-      aria-label={`${product.name}, ${formatPrice(product.priceInr)} — view details`}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpen(product);
+        }
+      }}
+      aria-label={`${product.name}, ${formatPrice(getEffectivePrice(product).final)} — view details`}
       className={cn(
-        'group flex flex-col overflow-hidden rounded-2xl text-left transition-colors hover:border-amber-500/60',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+        'group flex cursor-pointer flex-col overflow-hidden rounded-2xl text-left transition-colors hover:border-accent/60',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
         DESIGN_TOKENS.glass.card
       )}
     >
@@ -112,7 +119,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </h4>
 
         <div className="mt-auto flex items-center justify-between gap-2">
-          <span className="text-base font-light tabular-nums">{formatPrice(product.priceInr)}</span>
+          <PriceDisplay {...getEffectivePrice(product)} size="base" />
 
           <div className="flex items-center gap-1">
             {/* Cart: adds 1 if new, opens drawer if already in cart. */}
@@ -132,9 +139,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               }}
               className={cn(
                 'grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
                 inCart
-                  ? 'bg-amber-500 text-stone-950 hover:bg-amber-400'
+                  ? 'bg-accent text-stone-950 hover:bg-accent-hover'
                   : 'bg-stone-100 text-stone-600 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-400 dark:hover:bg-stone-700'
               )}
             >
@@ -152,8 +159,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               aria-label={`Commission ${product.name} — opens WhatsApp`}
               onClick={(e) => e.stopPropagation()}
               className={cn(
-                'grid h-8 w-8 shrink-0 place-items-center rounded-full bg-amber-500 text-stone-950 transition-colors hover:bg-amber-400',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950'
+                'grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-stone-950 transition-colors hover:bg-accent-hover',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950'
               )}
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
@@ -161,6 +168,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         </div>
       </div>
-    </button>
+    </div>
   );
 };

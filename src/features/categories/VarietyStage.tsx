@@ -72,7 +72,7 @@ export const VarietyStage: React.FC<VarietyStageProps> = ({
         {/* `amber-800` and not `amber-700` in light mode: measured against this pill's own
             `amber-500/15` fill over `stone-50`, 700 gives 4.32:1 — under the 4.5 AA floor
             for text this size. 800 clears it at ~6:1. */}
-        <span className="inline-flex flex-wrap items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/15 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-amber-800 dark:text-amber-300">
+        <span className="inline-flex flex-wrap items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-amber-800 dark:text-accent-light">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           {category.title}
           <span aria-hidden="true">·</span>
@@ -128,8 +128,8 @@ export const VarietyStage: React.FC<VarietyStageProps> = ({
           <Link
             to={{ pathname: '/catalog', hash: buildVarietyHash(category.id, variety.id) }}
             className={cn(
-              'group mt-2 inline-flex items-center gap-2.5 rounded-full bg-amber-500 px-7 py-3.5 text-stone-950 shadow-lg transition-colors hover:bg-amber-400',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+              'group mt-2 inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-3.5 text-stone-950 shadow-lg transition-colors hover:bg-accent-hover',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
               DESIGN_TOKENS.typography.button
             )}
           >
@@ -147,8 +147,8 @@ export const VarietyStage: React.FC<VarietyStageProps> = ({
                tuned to read against photography, and its `backdrop-blur-xl` now has
                nothing to blur but costs the same. */
             className={cn(
-              'mt-2 inline-flex items-center gap-2.5 rounded-full border border-stone-300 px-7 py-3.5 text-stone-700 transition-colors hover:border-amber-500 hover:text-amber-600',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:text-amber-400 dark:focus-visible:ring-offset-stone-950',
+              'mt-2 inline-flex items-center gap-2.5 rounded-full border border-stone-300 px-7 py-3.5 text-stone-700 transition-colors hover:border-accent hover:text-accent-dark',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:text-accent-hover dark:focus-visible:ring-offset-stone-950',
               DESIGN_TOKENS.typography.button
             )}
           >

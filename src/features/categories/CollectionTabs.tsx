@@ -46,7 +46,7 @@ export const CollectionTabs: React.FC<CollectionTabsProps> = ({ activeCategoryId
   }, [activeCategoryId]);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-20 z-30 flex justify-center px-3 sm:top-24">
+    <div className="pointer-events-none fixed inset-x-0 top-23 z-30 flex justify-center px-3 sm:top-27">
       <nav
         ref={railRef}
         aria-label="Collections"
@@ -69,9 +69,9 @@ export const CollectionTabs: React.FC<CollectionTabsProps> = ({ activeCategoryId
               aria-current={isActive}
               className={cn(
                 'shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
                 isActive
-                  ? 'bg-amber-500 text-stone-950'
+                  ? 'bg-accent text-stone-950'
                   : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
               )}
             >

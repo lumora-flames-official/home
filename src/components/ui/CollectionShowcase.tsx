@@ -190,7 +190,7 @@ export const CollectionShowcase: React.FC<CollectionShowcaseProps> = ({
       <span
         className={cn(
           'flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em]',
-          isOverlaid ? 'text-amber-300' : 'text-amber-500'
+          isOverlaid ? 'text-accent-light' : 'text-accent'
         )}
       >
         <span className="tabular-nums">{String(index).padStart(2, '0')}</span>
@@ -222,8 +222,8 @@ export const CollectionShowcase: React.FC<CollectionShowcaseProps> = ({
           'inline-flex items-center gap-2.5 pt-1 transition-colors',
           DESIGN_TOKENS.typography.button,
           isOverlaid
-            ? 'text-amber-300 group-hover:text-amber-200'
-            : 'text-amber-500 group-hover:text-amber-400'
+            ? 'text-accent-light group-hover:text-amber-200'
+            : 'text-accent group-hover:text-accent-hover'
         )}
       >
         Explore {category.subCategories.length} Varieties
@@ -237,7 +237,7 @@ export const CollectionShowcase: React.FC<CollectionShowcaseProps> = ({
       <button
         type="button"
         onClick={() => onSelect(category.id)}
-        className="group block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-8 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950 rounded-[2.5rem]"
+        className="group block w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-8 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950 rounded-[2.5rem]"
       >
         {isOverlaid ? (
           <div className="relative">

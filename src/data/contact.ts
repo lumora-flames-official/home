@@ -10,6 +10,7 @@
 
 import type { CatalogProduct } from '../types/catalog';
 import { formatPrice } from '../lib/formatPrice';
+import { getEffectivePrice } from '../lib/pricing';
 
 /** A social or messaging destination with the handle rendered in copy. */
 export interface ContactChannel {
@@ -152,16 +153,21 @@ export const buildProductEnquiryMessage = ({
   categoryTitle,
   varietyName,
 }: {
-  product: Pick<CatalogProduct, 'name' | 'sku' | 'priceInr'>;
+  product: Pick<CatalogProduct, 'name' | 'sku' | 'priceInr' | 'categoryId'>;
   categoryTitle: string;
   varietyName: string;
-}): string =>
-  [
-    `Hi Lumora Flames! I'd like to enquire about ${product.name} (SKU: ${product.sku}), listed at ${formatPrice(product.priceInr)}.`,
+}): string => {
+  const price = getEffectivePrice(product as CatalogProduct);
+  const priceStr = price.discountPercent
+    ? `${formatPrice(price.final)} (was ${formatPrice(price.original)})`
+    : formatPrice(price.original);
+  return [
+    `Hi Lumora Flames! I'd like to enquire about ${product.name} (SKU: ${product.sku}), listed at ${priceStr}.`,
     '',
     `Collection: ${categoryTitle} — ${varietyName}`,
     ...PRODUCT_BRIEF_PROMPTS.map((field) => `${field}: `),
   ].join('\n');
+};
 
 /* ------------------------------------------------------------------ *
  * Studio facts

@@ -168,18 +168,18 @@ export const AboutStory: React.FC = () => {
     <div ref={rootRef} className={cn(DESIGN_TOKENS.layout.sectionGap, 'pb-24 pt-6')}>
       {/* Opening statement */}
       <section className="about-intro max-w-4xl space-y-8">
-        <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-amber-600 dark:text-amber-400">
-          <Flame className="h-3.5 w-3.5 text-amber-500" /> Our Story
+        <span className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent-dark dark:text-accent-hover">
+          <Flame className="h-3.5 w-3.5 text-accent" /> Our Story
         </span>
 
         <h1
-          className={cn(DESIGN_TOKENS.typography.heroTitle, 'text-stone-900 dark:text-stone-100')}
+          className={cn(DESIGN_TOKENS.typography.heroTitle, 'text-stone-900 dark:text-green-700')}
         >
-          We started with <span className="font-light italic text-amber-500">one</span> stubborn
+          We started with <span className="font-light italic text-accent">one</span> stubborn
           candle.
         </h1>
 
-        <p className="max-w-2xl text-base font-light leading-relaxed text-stone-600 dark:text-stone-400 sm:text-xl">
+        <p className="max-w-2xl text-base font-light leading-relaxed text-stone-600 dark:text-stone-200 sm:text-xl">
           It tunnelled, it smoked, and it smelled of nothing halfway down. Working out why took
           months of ruined wax — and somewhere in that mess the studio began. Lumora Flames exists
           because a candle should be as considered as the room it is lit in.
@@ -203,7 +203,7 @@ export const AboutStory: React.FC = () => {
             &ldquo;Nothing leaves the studio that we would not be happy to give to someone we
             like.&rdquo;
           </p>
-          <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
+          <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent-light">
             The studio, on why batches stay small
           </p>
         </div>
@@ -215,7 +215,7 @@ export const AboutStory: React.FC = () => {
           <span className={DESIGN_TOKENS.typography.eyebrow}>How a candle is made</span>
           <h2 id="process-heading" className={DESIGN_TOKENS.typography.sectionTitle}>
             <span className="text-stone-900 dark:text-stone-100">Four stages,</span>{' '}
-            <span className="font-semibold text-amber-500">six weeks</span>
+            <span className="font-semibold text-accent">six weeks</span>
           </h2>
         </div>
 
@@ -228,7 +228,7 @@ export const AboutStory: React.FC = () => {
           />
           <div
             aria-hidden="true"
-            className="timeline-rule absolute left-[7px] top-2 h-[calc(100%-1rem)] w-px origin-top bg-amber-500 sm:left-[11px]"
+            className="timeline-rule absolute left-[7px] top-2 h-[calc(100%-1rem)] w-px origin-top bg-accent sm:left-[11px]"
           />
 
           <ol className="space-y-14">
@@ -236,9 +236,9 @@ export const AboutStory: React.FC = () => {
               <li key={step.title} className="about-step relative">
                 <span
                   aria-hidden="true"
-                  className="absolute -left-10 top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-amber-500 bg-stone-50 dark:bg-stone-950 sm:-left-14 sm:h-6 sm:w-6"
+                  className="absolute -left-10 top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-accent bg-stone-50 dark:bg-stone-950 sm:-left-14 sm:h-6 sm:w-6"
                 />
-                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600 tabular-nums dark:text-amber-400">
+                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-dark tabular-nums dark:text-accent-hover">
                   Stage {String(index + 1).padStart(2, '0')}
                 </span>
                 <h3 className="mt-2 text-2xl font-light tracking-tight text-stone-900 dark:text-stone-100 sm:text-3xl">
@@ -264,7 +264,7 @@ export const AboutStory: React.FC = () => {
           <span className={DESIGN_TOKENS.typography.eyebrow}>What we hold to</span>
           <h2 id="pillars-heading" className={DESIGN_TOKENS.typography.sectionTitle}>
             <span className="text-stone-900 dark:text-stone-100">Our</span>{' '}
-            <span className="font-semibold text-amber-500">vision</span>
+            <span className="font-semibold text-accent">vision</span>
           </h2>
         </div>
 
@@ -274,7 +274,7 @@ export const AboutStory: React.FC = () => {
               key={pillar.title}
               className="about-pillar space-y-4 border-t border-stone-200 pt-6 dark:border-stone-800"
             >
-              <span className="text-xs font-semibold tabular-nums text-amber-500">
+              <span className="text-xs font-semibold tabular-nums text-accent">
                 {String(index + 1).padStart(2, '0')}
               </span>
               <h3 className="text-xl font-light tracking-tight text-stone-900 dark:text-stone-100 sm:text-2xl">
@@ -297,7 +297,7 @@ export const AboutStory: React.FC = () => {
       >
         <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
           <div className="max-w-xl space-y-4">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-600 dark:text-amber-400">
+            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent-dark dark:text-accent-hover">
               <Sparkles className="h-3.5 w-3.5" /> Made to order
             </span>
             <h2
@@ -343,8 +343,8 @@ export const AboutStory: React.FC = () => {
               target="_blank"
               rel="noreferrer"
               className={cn(
-                'inline-flex items-center justify-between gap-4 rounded-full bg-amber-500 px-7 py-4 text-stone-950 shadow-lg transition-colors hover:bg-amber-400',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+                'inline-flex items-center justify-between gap-4 rounded-full bg-accent px-7 py-4 text-stone-950 shadow-lg transition-colors hover:bg-accent-hover',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
                 DESIGN_TOKENS.typography.button
               )}
             >
@@ -360,9 +360,9 @@ export const AboutStory: React.FC = () => {
               target="_blank"
               rel="noreferrer"
               className={cn(
-                'inline-flex items-center justify-between gap-4 rounded-full border border-stone-300 px-7 py-4 text-stone-800 transition-colors hover:border-amber-500 hover:text-amber-600',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50',
-                'dark:border-stone-700 dark:text-stone-200 dark:hover:border-amber-400 dark:hover:text-amber-400 dark:focus-visible:ring-offset-stone-950',
+                'inline-flex items-center justify-between gap-4 rounded-full border border-stone-300 px-7 py-4 text-stone-800 transition-colors hover:border-accent hover:text-accent-dark',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50',
+                'dark:border-stone-700 dark:text-stone-200 dark:hover:border-accent-hover dark:hover:text-accent-hover dark:focus-visible:ring-offset-stone-950',
                 DESIGN_TOKENS.typography.button
               )}
             >
@@ -377,9 +377,9 @@ export const AboutStory: React.FC = () => {
               type="button"
               onClick={() => navigate('/contact')}
               className={cn(
-                'inline-flex items-center gap-2.5 rounded-full px-7 py-4 text-stone-600 transition-colors hover:text-amber-600',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50',
-                'dark:text-stone-400 dark:hover:text-amber-400 dark:focus-visible:ring-offset-stone-950',
+                'inline-flex items-center gap-2.5 rounded-full px-7 py-4 text-stone-600 transition-colors hover:text-accent-dark',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50',
+                'dark:text-stone-400 dark:hover:text-accent-hover dark:focus-visible:ring-offset-stone-950',
                 DESIGN_TOKENS.typography.button
               )}
             >
