@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShoppingBag } from 'lucide-react';
-import { useCart } from './CartContext';
+import { useCart } from './useCart';
 import { cn } from '../../lib/utils';
 
 /**
