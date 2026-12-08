@@ -489,8 +489,8 @@ export const CatalogPage: React.FC = () => {
     <Link
       to="/contact"
       className={cn(
-        'inline-flex items-center gap-2.5 rounded-full bg-amber-500 px-7 py-3.5 text-stone-950 transition-colors hover:bg-amber-400',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+        'inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-3.5 text-stone-950 transition-colors hover:bg-accent-hover',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
         DESIGN_TOKENS.typography.button
       )}
     >
@@ -537,8 +537,8 @@ export const CatalogPage: React.FC = () => {
   }
 
   const pagerClasses = cn(
-    'inline-flex max-w-full items-center gap-2 rounded-full border border-stone-300 px-5 py-3 text-stone-700 transition-colors hover:border-amber-500 hover:text-amber-600',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:text-amber-400 dark:focus-visible:ring-offset-stone-950',
+    'inline-flex max-w-full items-center gap-2 rounded-full border border-stone-300 px-5 py-3 text-stone-700 transition-colors hover:border-accent hover:text-accent-dark',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:text-accent-hover dark:focus-visible:ring-offset-stone-950',
     DESIGN_TOKENS.typography.button
   );
 
@@ -698,8 +698,8 @@ export const CatalogPage: React.FC = () => {
       <Link
         to="/contact"
         className={cn(
-          'fixed bottom-0 right-0 z-30 m-4 mb-[max(1rem,env(safe-area-inset-bottom))] inline-flex items-center gap-2 rounded-full bg-amber-500 px-5 py-3.5 text-stone-950 shadow-xl transition-colors hover:bg-amber-400 lg:hidden',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+          'fixed bottom-0 right-0 z-30 m-4 mb-[max(1rem,env(safe-area-inset-bottom))] inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3.5 text-stone-950 shadow-xl transition-colors hover:bg-accent-hover lg:hidden',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
           DESIGN_TOKENS.typography.button
         )}
       >

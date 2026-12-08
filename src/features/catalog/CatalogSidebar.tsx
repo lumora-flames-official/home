@@ -91,8 +91,8 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
         aria-label={collapsed ? 'Expand catalog navigation' : 'Collapse catalog navigation'}
         title={collapsed ? 'Expand' : 'Collapse'}
         className={cn(
-          'flex h-9 shrink-0 items-center gap-2 rounded-lg px-2.5 text-xs font-semibold uppercase tracking-wider text-stone-500 transition-colors hover:text-amber-600',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-stone-400 dark:hover:text-amber-400',
+          'flex h-9 shrink-0 items-center gap-2 rounded-lg px-2.5 text-xs font-semibold uppercase tracking-wider text-stone-500 transition-colors hover:text-accent-dark',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:text-stone-400 dark:hover:text-accent-hover',
           collapsed ? 'justify-center' : 'self-start'
         )}
       >
@@ -120,17 +120,17 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
                 aria-label={`${tab.title}, ${tab.count} listed`}
                 className={cn(
                   'flex w-full items-center gap-2 rounded-lg py-2 text-left transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
                   collapsed ? 'justify-center px-0' : 'px-3',
                   isActive
-                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                    ? 'bg-accent/15 text-amber-700 dark:text-accent-light'
                     : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
                 )}
               >
                 <span
                   className={cn(
                     'shrink-0 text-xs font-semibold tabular-nums',
-                    isActive ? 'text-amber-600 dark:text-amber-400' : 'text-stone-400'
+                    isActive ? 'text-accent-dark dark:text-accent-hover' : 'text-stone-400'
                   )}
                 >
                   {String(index + 1).padStart(2, '0')}
@@ -163,9 +163,9 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
                           aria-current={isCurrent}
                           className={cn(
                             'flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-light transition-colors',
-                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                             isCurrent
-                              ? 'text-amber-700 dark:text-amber-300'
+                              ? 'text-amber-700 dark:text-accent-light'
                               : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
                           )}
                         >
@@ -194,13 +194,13 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
         to="/contact"
         title="Commission a candle"
         className={cn(
-          'flex shrink-0 items-center gap-2.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 py-3 text-stone-800 transition-colors hover:bg-amber-500/20 dark:text-stone-200',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500',
+          'flex shrink-0 items-center gap-2.5 rounded-2xl border border-accent/40 bg-accent/10 py-3 text-stone-800 transition-colors hover:bg-accent/20 dark:text-stone-200',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
           collapsed ? 'justify-center px-0' : 'px-4'
         )}
       >
         <Send
-          className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+          className="h-3.5 w-3.5 shrink-0 text-accent-dark dark:text-accent-hover"
           aria-hidden="true"
         />
         {collapsed ? (
@@ -220,7 +220,7 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
         title="Download product catalogue (PDF)"
         className={cn(
           'flex shrink-0 items-center gap-2.5 rounded-2xl border border-stone-300/40 bg-stone-100/10 py-3 text-stone-600 transition-colors hover:bg-stone-200/20 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-800/30 dark:hover:text-stone-200',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
           collapsed ? 'justify-center px-0' : 'px-4'
         )}
       >

@@ -36,7 +36,12 @@ describe('WhatsApp deep link', () => {
  * silent: the button works, WhatsApp opens, the text looks fine.
  */
 describe('product enquiry deep link', () => {
-  const product = { name: 'Amber Glow Jar', sku: 'BESPOKE-V1-01', priceInr: 1200 };
+  const product = {
+    name: 'Amber Glow Jar',
+    sku: 'BESPOKE-V1-01',
+    priceInr: 1200,
+    categoryId: 'bespoke-personalized',
+  };
   const context = {
     categoryTitle: 'Bespoke & Personalized',
     varietyName: 'Custom Fragrance Blends',

@@ -73,7 +73,7 @@ export const Footer: React.FC = () => (
         {/* Brand statement */}
         <div className="space-y-5 lg:col-span-5">
           <p className="flex items-center gap-2 text-lg font-light uppercase tracking-[0.2em]">
-            <span className="font-semibold text-amber-500">LUMORA</span>
+            <span className="font-semibold text-accent">LUMORA</span>
             <span className="font-extralight text-stone-500 dark:text-stone-400">FLAMES</span>
           </p>
           <p
@@ -88,7 +88,7 @@ export const Footer: React.FC = () => (
           <Link
             to="/contact"
             className={cn(
-              'inline-flex items-center gap-2 text-amber-600 transition-colors hover:text-amber-500 dark:text-amber-400',
+              'inline-flex items-center gap-2 text-accent-dark transition-colors hover:text-accent dark:text-accent-hover',
               DESIGN_TOKENS.typography.button
             )}
           >
@@ -112,7 +112,7 @@ export const Footer: React.FC = () => (
                     a redirect, but going through it would cost a visible extra hop. */}
                 <Link
                   to={{ pathname: '/collections', hash: `#${category.id}` }}
-                  className="text-sm font-light text-stone-600 transition-colors hover:text-amber-500 dark:text-stone-400 dark:hover:text-amber-400"
+                  className="text-sm font-light text-stone-600 transition-colors hover:text-accent dark:text-stone-400 dark:hover:text-accent-hover"
                 >
                   {category.title}
                 </Link>
@@ -134,7 +134,7 @@ export const Footer: React.FC = () => (
               <li key={to}>
                 <Link
                   to={to}
-                  className="text-sm font-light text-stone-600 transition-colors hover:text-amber-500 dark:text-stone-400 dark:hover:text-amber-400"
+                  className="text-sm font-light text-stone-600 transition-colors hover:text-accent dark:text-stone-400 dark:hover:text-accent-hover"
                 >
                   {label}
                 </Link>
@@ -144,7 +144,7 @@ export const Footer: React.FC = () => (
               <a
                 href={catalogueHref()}
                 download="Lumora-Flames-Catalogue.pdf"
-                className="text-sm font-light text-stone-600 transition-colors hover:text-amber-500 dark:text-stone-400 dark:hover:text-amber-400"
+                className="text-sm font-light text-stone-600 transition-colors hover:text-accent dark:text-stone-400 dark:hover:text-accent-hover"
               >
                 Download Catalogue
               </a>
@@ -168,7 +168,7 @@ export const Footer: React.FC = () => (
                 rel="noreferrer"
                 aria-label={label}
                 title={label}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-stone-600 transition-colors hover:bg-stone-200/60 hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-stone-400 dark:hover:bg-stone-800/60 dark:hover:text-amber-400"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-stone-600 transition-colors hover:bg-stone-200/60 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:text-stone-400 dark:hover:bg-stone-800/60 dark:hover:text-accent-hover"
               >
                 <Icon className="h-4 w-4" />
               </a>

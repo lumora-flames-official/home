@@ -1,5 +1,6 @@
 import type { CartItem } from '../types/cart';
 import { formatPrice } from './formatPrice';
+import { getEffectivePrice } from './pricing';
 import { WHATSAPP } from '../data/contact';
 
 /** Address fields collected before sending the cart commission message. */
@@ -33,11 +34,14 @@ const orderRef = (): string => {
  * A pseudo order reference is prepended for deduplication.
  */
 export const buildCartCommissionMessage = (items: CartItem[], address: DeliveryAddress): string => {
-  const itemLines = items.map(
-    (item) =>
-      `• ${item.product.sku} | ${item.product.name} | Qty: ${item.quantity} | ${formatPrice(item.product.priceInr)} each`
-  );
-  const total = items.reduce((sum, i) => sum + i.product.priceInr * i.quantity, 0);
+  const itemLines = items.map((item) => {
+    const price = getEffectivePrice(item.product);
+    const priceStr = price.discountPercent
+      ? `${formatPrice(price.final)} (was ${formatPrice(price.original)})`
+      : formatPrice(price.original);
+    return `• ${item.product.sku} | ${item.product.name} | Qty: ${item.quantity} | ${priceStr} each`;
+  });
+  const total = items.reduce((sum, i) => sum + getEffectivePrice(i.product).final * i.quantity, 0);
   const ref = orderRef();
 
   return [

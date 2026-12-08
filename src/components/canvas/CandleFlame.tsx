@@ -163,7 +163,7 @@ export const CandleFlame: React.FC<CandleFlameProps> = ({ className }) => {
       {/* Bloom — the flame's own halo, close and tight. The room-scale light
           pool is the parent's job; this is the light on the wax itself. */}
       <div
-        className="absolute left-1/2 top-1/2 h-20 w-20 rounded-full bg-amber-400 blur-2xl"
+        className="absolute left-1/2 top-1/2 h-20 w-20 rounded-full bg-accent-hover blur-2xl"
         style={{
           opacity: 'calc(var(--flame-intensity, 1) * 0.5)',
           // Centring lives in the same declaration as the scale — a Tailwind

@@ -221,7 +221,7 @@ export const PromoCarouselTemplate3: React.FC<PromoCarouselTemplate3Props> = ({
       tabIndex={isClone ? -1 : undefined}
       className={cn(
         'ribbon-card group relative w-[78vw] shrink-0 overflow-hidden rounded-[2rem] text-left sm:w-[22rem] lg:w-[24rem]',
-        'aspect-[3/4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+        'aspect-[3/4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
         // Reduced motion turns the track into a scroller, so cards snap.
         prefersReducedMotion && 'snap-start'
       )}
@@ -241,7 +241,7 @@ export const PromoCarouselTemplate3: React.FC<PromoCarouselTemplate3Props> = ({
       <div className={cn('absolute inset-0', DESIGN_TOKENS.overlay.scrimBottom)} />
 
       <div className="relative flex h-full flex-col justify-end gap-3 p-7">
-        <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
+        <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent-light">
           <Gift className="h-3.5 w-3.5" aria-hidden="true" />
           {slide.occasion}
         </span>
@@ -254,7 +254,7 @@ export const PromoCarouselTemplate3: React.FC<PromoCarouselTemplate3Props> = ({
 
         <span
           className={cn(
-            'mt-1 inline-flex items-center gap-2 text-amber-300 transition-colors group-hover:text-amber-200',
+            'mt-1 inline-flex items-center gap-2 text-accent-light transition-colors group-hover:text-amber-200',
             DESIGN_TOKENS.typography.button
           )}
         >
@@ -284,7 +284,7 @@ export const PromoCarouselTemplate3: React.FC<PromoCarouselTemplate3Props> = ({
         <span className={DESIGN_TOKENS.typography.eyebrow}>Gifting</span>
         <h2 className={DESIGN_TOKENS.typography.sectionTitle}>
           <span className="text-stone-900 dark:text-stone-100">Chosen for the</span>{' '}
-          <span className="font-semibold text-amber-500">occasion</span>
+          <span className="font-semibold text-accent">occasion</span>
         </h2>
         <p className={cn(DESIGN_TOKENS.typography.body, 'text-stone-600 dark:text-stone-400')}>
           Tell us the moment and we will point you at the right pour.

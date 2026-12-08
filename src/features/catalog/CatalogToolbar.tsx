@@ -101,8 +101,8 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
           <Link
             to={backTo}
             className={cn(
-              'group flex min-w-0 shrink items-center gap-2 rounded-full border border-stone-300 px-3.5 py-2 text-stone-700 transition-colors hover:border-amber-500 hover:text-amber-600',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:text-amber-400 dark:focus-visible:ring-offset-stone-950',
+              'group flex min-w-0 shrink items-center gap-2 rounded-full border border-stone-300 px-3.5 py-2 text-stone-700 transition-colors hover:border-accent hover:text-accent-dark',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:text-accent-hover dark:focus-visible:ring-offset-stone-950',
               DESIGN_TOKENS.typography.button
             )}
           >
@@ -126,7 +126,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
               onChange={(event) => onQueryChange(event.target.value)}
               aria-label="Search the catalog"
               placeholder="Search candles…"
-              className="w-full rounded-full border border-stone-300 bg-white py-2.5 pl-10 pr-3 text-sm font-light text-stone-900 outline-none focus-visible:border-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500/40 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+              className="w-full rounded-full border border-stone-300 bg-white py-2.5 pl-10 pr-3 text-sm font-light text-stone-900 outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
             />
           </div>
         </div>
@@ -170,13 +170,13 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
                   // 2.5.8 minimum, and the extra 4px over `py-2` is the difference
                   // between a thumb-sized chip and a fiddly one.
                   'flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2.5 transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-1 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
                   DESIGN_TOKENS.typography.buttonxxs,
                   // Filled rather than tinted for the active pill: at this size a
                   // border-plus-wash is hard to pick out of five neighbours at a glance.
                   isActive
-                    ? 'border-amber-500 bg-amber-500 text-stone-950'
-                    : 'border-stone-300 text-stone-600 hover:border-amber-500/60 dark:border-stone-700 dark:text-stone-400'
+                    ? 'border-accent bg-accent text-stone-950'
+                    : 'border-stone-300 text-stone-600 hover:border-accent/60 dark:border-stone-700 dark:text-stone-400'
                 )}
               >
                 {tab.title}

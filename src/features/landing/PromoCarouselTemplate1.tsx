@@ -199,13 +199,13 @@ export const PromotionalCarouselTemplate1: React.FC<PromotionalCarouselTemplate1
           re-read on every advance.
         */}
         <div aria-live="polite" aria-atomic="true" className="space-y-5 sm:space-y-6">
-          <span className="carousel-eyebrow inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/20 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-amber-300 backdrop-blur-md">
-            <Flame className="h-3.5 w-3.5 text-amber-400" /> {slide.tagline}
+          <span className="carousel-eyebrow inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/20 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-accent-light backdrop-blur-md">
+            <Flame className="h-3.5 w-3.5 text-accent-hover" /> {slide.tagline}
           </span>
 
           <h2 className="carousel-title text-3xl font-light leading-tight tracking-tight text-white sm:text-6xl lg:text-7xl">
             {slide.title}{' '}
-            <span className="font-semibold italic text-amber-400">{slide.highlightText}</span>
+            <span className="font-semibold italic text-accent-hover">{slide.highlightText}</span>
           </h2>
 
           <p className="carousel-desc max-w-xl text-sm font-light leading-relaxed text-stone-300 sm:text-lg">
@@ -218,8 +218,8 @@ export const PromotionalCarouselTemplate1: React.FC<PromotionalCarouselTemplate1
             type="button"
             onClick={() => onNavigateCollection(slide.targetCollectionId)}
             className={cn(
-              'flex items-center gap-3 rounded-full bg-amber-500 px-6 py-4 text-stone-950 shadow-lg transition-all duration-300 hover:bg-amber-400 active:scale-95 sm:px-8',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950',
+              'flex items-center gap-3 rounded-full bg-accent px-6 py-4 text-stone-950 shadow-lg transition-all duration-300 hover:bg-accent-hover active:scale-95 sm:px-8',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-light focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950',
               DESIGN_TOKENS.typography.button
             )}
           >
@@ -237,14 +237,14 @@ export const PromotionalCarouselTemplate1: React.FC<PromotionalCarouselTemplate1
                   onClick={() => goTo(idx)}
                   aria-label={`Show slide ${idx + 1} of ${total}: ${s.title} ${s.highlightText}`}
                   aria-current={idx === activeIdx}
-                  className="group inline-flex h-11 w-8 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="group inline-flex h-11 w-8 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-hover"
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
                       'h-2 rounded-full transition-all duration-500',
                       idx === activeIdx
-                        ? 'w-8 bg-amber-400'
+                        ? 'w-8 bg-accent-hover'
                         : 'w-2 bg-white/40 group-hover:bg-white/70'
                     )}
                   />
@@ -263,7 +263,7 @@ export const PromotionalCarouselTemplate1: React.FC<PromotionalCarouselTemplate1
                     isPlaying ? 'Pause automatic slideshow' : 'Resume automatic slideshow'
                   }
                   title={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
-                  className="ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-hover"
                 >
                   {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 </button>

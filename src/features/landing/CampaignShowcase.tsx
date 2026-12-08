@@ -127,7 +127,7 @@ export const CampaignShowcase: React.FC = () => {
         <span className={DESIGN_TOKENS.typography.eyebrow}>Currently at the studio</span>
         <h2 id="campaign-heading" className={DESIGN_TOKENS.typography.sectionTitle}>
           <span className="text-stone-900 dark:text-stone-100">Campaigns &amp;</span>{' '}
-          <span className="font-semibold text-amber-500">Collaborations</span>
+          <span className="font-semibold text-accent">Collaborations</span>
         </h2>
       </div>
 
@@ -139,7 +139,7 @@ export const CampaignShowcase: React.FC = () => {
             onClick={() => navigate(href)}
             className={cn(
               'campaign-tile group relative flex min-h-[16rem] flex-col justify-between overflow-hidden rounded-[2rem] p-7 text-left transition-transform duration-500 sm:p-9',
-              'hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+              'hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
               DESIGN_TOKENS.glass.card,
               span
             )}
@@ -149,11 +149,11 @@ export const CampaignShowcase: React.FC = () => {
                 the wash previously never changed. */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-amber-500/20 opacity-60 blur-3xl transition-opacity duration-700 group-hover:opacity-100 dark:bg-amber-500/10"
+              className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/20 opacity-60 blur-3xl transition-opacity duration-700 group-hover:opacity-100 dark:bg-accent/10"
             />
 
             <div className="relative space-y-4">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-600 dark:text-amber-400">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent-dark dark:text-accent-hover">
                 <Icon className="h-3.5 w-3.5" />
                 {kicker}
               </span>
@@ -172,7 +172,7 @@ export const CampaignShowcase: React.FC = () => {
 
             <span
               className={cn(
-                'relative mt-6 inline-flex items-center gap-2 text-amber-600 transition-colors group-hover:text-amber-500 dark:text-amber-400',
+                'relative mt-6 inline-flex items-center gap-2 text-accent-dark transition-colors group-hover:text-accent dark:text-accent-hover',
                 DESIGN_TOKENS.typography.button
               )}
             >

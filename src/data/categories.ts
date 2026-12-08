@@ -159,15 +159,19 @@ export const CANDLE_CATEGORIES: Category[] = [
     heroImage: ASSET_IMAGES.categories.traditional,
     subCategories: [
       {
-        id: 'urli-diya',
-        name: 'Urli & Diya Candles',
-        description: 'Festive handcrafted brass and floral candles.',
-        examples: ['Festive brass urlis', 'Floral wax diyas', 'Seasonal releases'],
+        id: 'exclusive-seasonal-releases',
+        name: 'Exclusive Seasonal Releases',
+        description: 'Limited edition candles designed for special occasions and festivals.',
+        examples: [
+          'Diwali special edition',
+          'Christmas limited release',
+          'Easter seasonal collection',
+        ],
         visual: {
           vessel: 'urli',
-          waxFrom: '#e6d3ae',
-          waxTo: '#a8813f',
-          labelNote: 'Handcrafted Brass',
+          waxFrom: '#eddcbe',
+          waxTo: '#b08d52',
+          labelNote: 'Limited Edition',
         },
       },
       {
@@ -183,19 +187,15 @@ export const CANDLE_CATEGORIES: Category[] = [
         },
       },
       {
-        id: 'exclusive-seasonal-releases',
-        name: 'Exclusive Seasonal Releases',
-        description: 'Limited edition candles designed for special occasions and festivals.',
-        examples: [
-          'Diwali special edition',
-          'Christmas limited release',
-          'Easter seasonal collection',
-        ],
+        id: 'urli-diya',
+        name: 'Urli & Diya Candles',
+        description: 'Festive handcrafted brass and floral candles.',
+        examples: ['Festive brass urlis', 'Floral wax diyas', 'Seasonal releases'],
         visual: {
           vessel: 'urli',
-          waxFrom: '#eddcbe',
-          waxTo: '#b08d52',
-          labelNote: 'Limited Edition',
+          waxFrom: '#e6d3ae',
+          waxTo: '#a8813f',
+          labelNote: 'Handcrafted Brass',
         },
       },
     ],

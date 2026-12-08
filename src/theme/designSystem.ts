@@ -31,7 +31,7 @@ export const DESIGN_TOKENS = {
     /** Editorial headline for a single collection or subcategory panel. */
     panelTitle: 'text-4xl sm:text-5xl lg:text-6xl font-light tracking-tight leading-[1.08]',
     body: 'text-sm sm:text-base font-light leading-relaxed',
-    eyebrow: 'text-xs font-semibold tracking-[0.2em] uppercase text-amber-500',
+    eyebrow: 'text-xs font-semibold tracking-[0.2em] uppercase text-accent',
     /** Uppercase label for buttons and pills. Never sentence-case. */
     button: 'text-xs font-semibold uppercase tracking-wider',
     buttonxxs: 'text-[0.625rem] font-semibold uppercase tracking-wider',

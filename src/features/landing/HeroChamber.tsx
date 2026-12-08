@@ -1,16 +1,24 @@
-import React, { useRef } from 'react';
+import React, { lazy, Suspense, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ChevronDown, Flame } from 'lucide-react';
+import { ChevronDown, Flame, Gift } from 'lucide-react';
 import { CANDLE_CATEGORIES } from '../../data/categories';
 import { InteractiveCandleCanvas } from '../../components/canvas/InteractiveCandleCanvas';
 import { CandleSmoke, SMOKE_PUFF_COUNT } from '../../components/canvas/CandleSmoke';
 import { EmberField } from '../../components/ui/EmberField';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useFestival } from '../../context';
 import { cn } from '../../lib/utils';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
 import { EASE, DURATION, settleInstantly } from '../../lib/animations';
+
+const ChristmasHeroOverlay = lazy(() =>
+  import('../festival/christmas/ChristmasHeroOverlay').then((m) => ({
+    default: m.ChristmasHeroOverlay,
+  }))
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -81,6 +89,7 @@ export const HeroChamber: React.FC<HeroChamberProps> = ({ onScrollCue }) => {
   const poolRef = useRef<HTMLDivElement>(null);
   const smokeRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
+  const { festival } = useFestival();
 
   // Entrance. Deliberately says nothing about the flame: the candle arrives
   // unlit, and lighting it belongs to scroll.
@@ -475,6 +484,16 @@ export const HeroChamber: React.FC<HeroChamberProps> = ({ onScrollCue }) => {
             rather than as a coloured panel, in both themes. */}
         <div className="absolute inset-0 bg-gradient-to-b from-stone-100 via-stone-50 to-amber-50/40 dark:from-stone-950 dark:via-stone-950 dark:to-stone-900" />
 
+        {/* Festival decorative overlay — inside the stage, above the background,
+            below the candle. On mobile, reduced opacity for depth. */}
+        {festival?.heroOverride && (
+          <div className="absolute inset-0 opacity-50 sm:opacity-70 lg:opacity-100">
+            <Suspense fallback={null}>
+              <ChristmasHeroOverlay />
+            </Suspense>
+          </div>
+        )}
+
         {/* Layer 2 — cast light. The outer node's opacity and scale are scrubbed
             to match the flame's size; the inner one breathes on a loop. Split in
             two so the two animations never write the same property.
@@ -558,23 +577,51 @@ export const HeroChamber: React.FC<HeroChamberProps> = ({ onScrollCue }) => {
           'max-w-4xl gap-7 pb-[max(10rem,32svh)] pt-28 sm:gap-9 sm:pb-[max(12rem,36svh)] sm:pt-32'
         )}
       >
-        <span className="hero-eyebrow inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 backdrop-blur-md dark:text-amber-300">
-          <Flame className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-          Handcrafted Artisanal Luxury
+        <span className="hero-eyebrow inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-accent-dark backdrop-blur-md dark:text-accent-light">
+          <Flame className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+          {festival?.heroCopy?.eyebrow ?? 'Handcrafted Artisanal Luxury'}
         </span>
 
         <h1 className={cn(DESIGN_TOKENS.typography.heroTitle, 'text-stone-900 dark:text-stone-50')}>
-          {/* Each line is its own block so the stagger reads as type rising out
-              of the page rather than fading in place. */}
-          <span className="hero-line block">Crafted to</span>
-          <span className="hero-line block font-light italic text-amber-500">illuminate</span>
-          <span className="hero-line block">your world.</span>
+          {festival?.heroCopy ? (
+            <>
+              {festival.heroCopy.headline.map((line, i) => (
+                <span key={i} className="hero-line block">
+                  {line}
+                </span>
+              ))}
+              <span className="hero-line block font-light italic text-accent">
+                {festival.heroCopy.highlightLine}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="hero-line block">Crafted to</span>
+              <span className="hero-line block font-light italic text-accent">illuminate</span>
+              <span className="hero-line block">your world.</span>
+            </>
+          )}
         </h1>
 
         <p className="hero-subtitle max-w-2xl text-base font-light leading-relaxed text-stone-600 dark:text-stone-300 sm:text-lg">
           Custom fragrance blends, frosted glass jars, playful wax sculpture, and festive urlis —
           natural soy wax, poured by hand for quiet luxury.
         </p>
+
+        {festival?.heroOverride && (
+          <Link
+            to="/catalog#traditional-festive/exclusive-seasonal-releases"
+            className={cn(
+              'hero-subtitle inline-flex items-center gap-2.5 rounded-full px-6 py-3',
+              'bg-accent-secondary text-white shadow-lg transition-colors hover:bg-accent-secondary-hover',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-secondary',
+              DESIGN_TOKENS.typography.button
+            )}
+          >
+            <Gift className="h-4 w-4" aria-hidden="true" />
+            Explore {festival.name} Candles
+          </Link>
+        )}
       </div>
 
       {/* Scroll cue. A real button when a handler is supplied, so it works from
@@ -585,8 +632,8 @@ export const HeroChamber: React.FC<HeroChamberProps> = ({ onScrollCue }) => {
           onClick={onScrollCue}
           className={cn(
             'hero-cue absolute bottom-6 left-1/2 z-10 -translate-x-1/2 inline-flex h-11 items-center gap-2 rounded-full px-4',
-            'text-stone-500 transition-colors hover:text-amber-600 dark:text-stone-400 dark:hover:text-amber-400',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500',
+            'text-stone-500 transition-colors hover:text-accent-dark dark:text-stone-400 dark:hover:text-accent-hover',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
             DESIGN_TOKENS.typography.button
           )}
         >

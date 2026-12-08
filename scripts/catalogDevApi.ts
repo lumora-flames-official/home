@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, unlink, copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin, ViteDevServer } from 'vite';
@@ -89,6 +89,7 @@ interface StoredProduct {
   fragrance: string[];
   image: string;
   images?: string[];
+  festivalTag?: string;
 }
 
 type CatalogData = Record<string, Record<string, StoredProduct[]>>;
@@ -480,15 +481,26 @@ const createProduct = async (
     name
   );
 
+  const festivalTag =
+    varietyId === 'exclusive-seasonal-releases' && typeof body.festivalTag === 'string'
+      ? body.festivalTag.trim() || undefined
+      : undefined;
+
+  if (varietyId === 'exclusive-seasonal-releases' && !festivalTag) {
+    throw new RequestError(
+      400,
+      '"festivalTag" is required for Exclusive Seasonal Releases (e.g. "christmas", "diwali").'
+    );
+  }
+
   const product: StoredProduct = {
     sku: buildSku(categoryId, varietyIndex, nextSkuSequence(variety.map((p) => p.sku))),
     name,
     priceInr,
     fragrance,
     image: cover,
-    // Omitted rather than written as `[]` when there is only a cover, so a
-    // single-photo record is byte-identical to one written before galleries existed.
     ...(extras.length > 0 ? { images: extras } : {}),
+    ...(festivalTag ? { festivalTag } : {}),
   };
 
   catalog[categoryId] ??= {};
@@ -562,6 +574,13 @@ const updateProduct = async (
 
   const [cover, ...extras] = filenames;
 
+  const festivalTag =
+    body.festivalTag === undefined
+      ? existing.festivalTag
+      : typeof body.festivalTag === 'string' && body.festivalTag.trim()
+        ? body.festivalTag.trim()
+        : undefined;
+
   const updated: StoredProduct = {
     ...existing,
     name,
@@ -569,8 +588,10 @@ const updateProduct = async (
     fragrance: body.fragrance === undefined ? existing.fragrance : readFragrance(body),
     image: cover,
     ...(extras.length > 0 ? { images: extras } : {}),
+    ...(festivalTag ? { festivalTag } : {}),
   };
   if (extras.length === 0) delete updated.images;
+  if (!festivalTag) delete updated.festivalTag;
 
   catalog[categoryId][varietyId][index] = updated;
   await writeCatalog(catalog);
@@ -612,6 +633,108 @@ const deleteProduct = async (sku: string): Promise<void> => {
   }
 };
 
+/**
+ * `PATCH /api/catalog/:sku` — moves a product to a different collection/variety.
+ *
+ * This is the "re-file" operation: the product gets a new SKU (because the SKU
+ * encodes the collection), its images are copied to the new category directory,
+ * and the old entry + images are removed. Name, price, fragrance, festivalTag
+ * carry over unchanged.
+ */
+const moveProduct = async (
+  server: ViteDevServer,
+  sku: string,
+  body: Record<string, unknown>
+): Promise<StoredProduct & { categoryId: string; varietyId: string; oldSku: string }> => {
+  const { categories, buildSku, nextSkuSequence } = await loadProjectModules(server);
+
+  const newCategoryId = requireString(body, 'categoryId');
+  const newVarietyId = requireString(body, 'varietyId');
+
+  const newCategory = categories.find((c: { id: string }) => c.id === newCategoryId);
+  if (!newCategory) throw new RequestError(400, `Unknown collection "${newCategoryId}".`);
+
+  const newVarietyIndex = newCategory.subCategories.findIndex(
+    (v: { id: string }) => v.id === newVarietyId
+  );
+  if (newVarietyIndex === -1) {
+    throw new RequestError(400, `Collection "${newCategoryId}" has no variety "${newVarietyId}".`);
+  }
+
+  const catalog = await readCatalog();
+  const { categoryId: oldCategoryId, varietyId: oldVarietyId, index } = locate(catalog, sku);
+
+  if (oldCategoryId === newCategoryId && oldVarietyId === newVarietyId) {
+    throw new RequestError(400, 'Product is already in the specified collection and variety.');
+  }
+
+  const existing = catalog[oldCategoryId][oldVarietyId][index];
+  const allFilenames = [existing.image, ...(existing.images ?? [])];
+
+  // Copy images to new category directory (skip if same category — just moving variety).
+  if (oldCategoryId !== newCategoryId) {
+    const newDir = path.join(IMAGES_ROOT, newCategoryId);
+    await mkdir(newDir, { recursive: true });
+
+    for (const filename of allFilenames) {
+      const src = resolveImagePath(oldCategoryId, filename);
+      const dest = resolveImagePath(newCategoryId, filename);
+      try {
+        await copyFile(src, dest);
+      } catch {
+        // Source may already be missing; warn but continue.
+      }
+    }
+  }
+
+  // Mint new SKU in the target variety.
+  const targetVariety = catalog[newCategoryId]?.[newVarietyId] ?? [];
+  const newSku = buildSku(
+    newCategoryId,
+    newVarietyIndex,
+    nextSkuSequence(targetVariety.map((p: StoredProduct) => p.sku))
+  );
+
+  // Handle festivalTag: carry over if moving to seasonal, or read from body.
+  const festivalTag =
+    newVarietyId === 'exclusive-seasonal-releases'
+      ? (typeof body.festivalTag === 'string' && body.festivalTag.trim()) ||
+        existing.festivalTag ||
+        undefined
+      : undefined;
+
+  const moved: StoredProduct = {
+    sku: newSku,
+    name: existing.name,
+    priceInr: existing.priceInr,
+    fragrance: existing.fragrance,
+    image: existing.image,
+    ...(existing.images && existing.images.length > 0 ? { images: existing.images } : {}),
+    ...(festivalTag ? { festivalTag } : {}),
+  };
+
+  // Remove from old location.
+  catalog[oldCategoryId][oldVarietyId].splice(index, 1);
+  if (catalog[oldCategoryId][oldVarietyId].length === 0)
+    delete catalog[oldCategoryId][oldVarietyId];
+  if (Object.keys(catalog[oldCategoryId]).length === 0) delete catalog[oldCategoryId];
+
+  // Add to new location.
+  catalog[newCategoryId] ??= {};
+  catalog[newCategoryId][newVarietyId] = [...targetVariety, moved];
+  await writeCatalog(catalog);
+
+  // Clean up old images after JSON is safe (only when cross-category — same-category
+  // moves share the directory, so deleting would destroy the copy we just kept).
+  if (oldCategoryId !== newCategoryId) {
+    for (const filename of allFilenames) {
+      await unlinkIfPresent(resolveImagePath(oldCategoryId, filename));
+    }
+  }
+
+  return { ...moved, categoryId: newCategoryId, varietyId: newVarietyId, oldSku: sku };
+};
+
 /* ------------------------------------------------------------------ *
  * Plugin
  * ------------------------------------------------------------------ */
@@ -646,6 +769,11 @@ export const catalogDevApi = (): Plugin => ({
             case 'PUT':
               if (!sku) throw new RequestError(400, 'PUT requires a SKU in the path.');
               sendJson(res, 200, await updateProduct(sku, await readJsonBody(req)));
+              return;
+
+            case 'PATCH':
+              if (!sku) throw new RequestError(400, 'PATCH requires a SKU in the path.');
+              sendJson(res, 200, await moveProduct(server, sku, await readJsonBody(req)));
               return;
 
             case 'DELETE':

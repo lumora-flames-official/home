@@ -19,6 +19,8 @@ import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { cn } from '../../lib/utils';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
 import { useCart } from '../../features/cart/useCart';
+import { useFestival } from '../../context';
+import { NavbarDecoration } from '../../features/festival/NavbarDecoration';
 
 /** A single top-level destination in the global navigation. */
 interface NavItem {
@@ -58,7 +60,7 @@ const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled])';
 const ICON_BUTTON_CLASS =
   'inline-flex h-11 w-11 items-center justify-center rounded-full text-stone-800 dark:text-stone-200 ' +
   'transition-colors hover:bg-stone-200/50 dark:hover:bg-stone-800/50 ' +
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 ' +
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ' +
   'focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950';
 
 /**
@@ -83,6 +85,7 @@ const ICON_BUTTON_CLASS =
  */
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
+  const { festival, isActive: isFestival } = useFestival();
   const { totalCount, open: openCart } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
@@ -290,7 +293,8 @@ export const Navbar: React.FC = () => {
        * opt back in with `pointer-events-auto`. The `env()` padding keeps the
        * pill clear of a notch or a rounded-display corner.
        */
-      className="fixed top-0 left-0 right-0 z-50 pointer-events-none px-4 sm:px-8 lg:px-12 pb-4 pt-[max(1rem,env(safe-area-inset-top))]"
+      className="fixed left-0 right-0 z-50 pointer-events-none px-4 sm:px-8 lg:px-12 pb-4 pt-[max(1rem,env(safe-area-inset-top))]"
+      style={{ top: 'var(--festival-banner-h, 0px)' }}
     >
       {/* Backdrop. Precedes the pill in DOM order so the pill paints on top. */}
       {isDrawerMounted && (
@@ -318,10 +322,27 @@ export const Navbar: React.FC = () => {
             navigate('/');
           }}
           aria-label="Lumora Flames — go to home"
-          className="group flex shrink-0 items-center gap-1.5 rounded-full text-sm sm:text-base lg:text-lg font-light uppercase tracking-[0.12em] sm:tracking-[0.18em] lg:tracking-[0.2em] text-stone-900 dark:text-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+          className="group flex shrink-0 items-center gap-1.5 rounded-full text-sm sm:text-base lg:text-lg font-light uppercase tracking-[0.12em] sm:tracking-[0.18em] lg:tracking-[0.2em] text-stone-900 dark:text-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <span className="font-semibold text-amber-500">LUMORA</span>
-          <span className="font-semibold text-stone-900 dark:text-stone-400 transition-colors group-hover:text-amber-400">
+          <span
+            className={cn(
+              'relative font-semibold',
+              isFestival ? 'text-accent-secondary' : 'text-accent'
+            )}
+          >
+            LUMORA
+            {festival?.navbar?.decoration && (
+              <NavbarDecoration type={festival.navbar.decoration.component} />
+            )}
+          </span>
+          <span
+            className={cn(
+              'font-semibold transition-colors',
+              isFestival
+                ? 'text-accent group-hover:text-accent-hover'
+                : 'text-stone-900 dark:text-stone-400 group-hover:text-accent-hover'
+            )}
+          >
             FLAMES
           </span>
         </button>
@@ -336,10 +357,10 @@ export const Navbar: React.FC = () => {
               className={({ isActive }) =>
                 cn(
                   'nav-item relative flex items-center gap-1.5 whitespace-nowrap rounded-sm py-1 transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-transparent',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-transparent',
                   isActive
-                    ? 'text-amber-500 font-semibold'
-                    : 'text-stone-900 font-semibold dark:text-stone-300 hover:text-amber-500'
+                    ? 'text-accent font-semibold'
+                    : 'text-stone-900 font-semibold dark:text-stone-300 hover:text-accent'
                 )
               }
             >
@@ -348,7 +369,7 @@ export const Navbar: React.FC = () => {
                   <Icon className="hidden lg:block w-3.5 h-3.5" />
                   {label}
                   {isActive && (
-                    <span className="absolute -bottom-1 left-0 right-0 h-[2px] rounded-full bg-amber-500" />
+                    <span className="absolute -bottom-1 left-0 right-0 h-[2px] rounded-full bg-accent" />
                   )}
                 </>
               )}
@@ -372,26 +393,28 @@ export const Navbar: React.FC = () => {
             {totalCount > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-500 text-[0.5rem] font-bold tabular-nums text-stone-950"
+                className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[0.5rem] font-bold tabular-nums text-stone-950"
               >
                 {totalCount > 99 ? '99+' : totalCount}
               </span>
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isDark ? 'Switch to daylight mode' : 'Switch to candle mode'}
-            title={isDark ? 'Daylight' : 'Candle Mode'}
-            className={ICON_BUTTON_CLASS}
-          >
-            {isDark ? (
-              <Sun className="w-4 h-4 text-amber-400" />
-            ) : (
-              <Moon className="w-4 h-4 text-stone-700" />
-            )}
-          </button>
+          {!festival?.forceDark && (
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to daylight mode' : 'Switch to candle mode'}
+              title={isDark ? 'Daylight' : 'Candle Mode'}
+              className={ICON_BUTTON_CLASS}
+            >
+              {isDark ? (
+                <Sun className="w-4 h-4 text-accent-hover" />
+              ) : (
+                <Moon className="w-4 h-4 text-stone-700" />
+              )}
+            </button>
+          )}
 
           <button
             ref={menuButtonRef}
@@ -428,9 +451,9 @@ export const Navbar: React.FC = () => {
               className={({ isActive }) =>
                 cn(
                   'drawer-item flex w-full items-center gap-3 rounded-2xl px-3 py-3 min-h-11 text-xs uppercase tracking-widest font-medium transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                   isActive
-                    ? 'text-amber-500 font-semibold bg-amber-500/10'
+                    ? 'text-accent font-semibold bg-accent/10'
                     : 'text-stone-700 dark:text-stone-300 hover:bg-stone-200/40 dark:hover:bg-stone-800/40'
                 )
               }

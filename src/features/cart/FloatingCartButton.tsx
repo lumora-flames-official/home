@@ -23,9 +23,9 @@ export const FloatingCartButton: React.FC = () => {
       className={cn(
         'fixed bottom-20 right-4 z-40 md:hidden',
         'grid h-14 w-14 place-items-center rounded-full',
-        'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/30',
-        'transition-colors hover:bg-amber-400',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2',
+        'bg-accent text-stone-950 shadow-lg shadow-accent/30',
+        'transition-colors hover:bg-accent-hover',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
         'focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950'
       )}
     >

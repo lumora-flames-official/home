@@ -116,7 +116,7 @@ export const CollectionIndexRail: React.FC<CollectionIndexRailProps> = ({
         </span>
         <h2 id="rail-heading" className={DESIGN_TOKENS.typography.sectionTitle}>
           <span className="text-stone-900 dark:text-stone-100">Every flame begins as</span>{' '}
-          <span className="font-semibold text-amber-500">an intention</span>
+          <span className="font-semibold text-accent">an intention</span>
         </h2>
       </div>
 
@@ -132,15 +132,15 @@ export const CollectionIndexRail: React.FC<CollectionIndexRailProps> = ({
                 onFocus={() => setPreviewIdx(index)}
                 className={cn(
                   'group flex w-full items-baseline gap-4 py-5 text-left transition-colors sm:gap-6 sm:py-7',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950'
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950'
                 )}
               >
-                <span className="shrink-0 text-xs font-semibold tabular-nums tracking-widest text-amber-500">
+                <span className="shrink-0 text-xs font-semibold tabular-nums tracking-widest text-accent">
                   {String(index + 1).padStart(2, '0')}
                 </span>
 
                 <span className="flex-1 space-y-1">
-                  <span className="block text-2xl font-light tracking-tight text-stone-900 transition-colors group-hover:text-amber-600 dark:text-stone-100 dark:group-hover:text-amber-400 sm:text-3xl lg:text-4xl">
+                  <span className="block text-2xl font-light tracking-tight text-stone-900 transition-colors group-hover:text-accent-dark dark:text-stone-100 dark:group-hover:text-accent-hover sm:text-3xl lg:text-4xl">
                     {category.title}
                   </span>
                   <span className="block text-sm font-light text-stone-500 dark:text-stone-400">
@@ -153,7 +153,7 @@ export const CollectionIndexRail: React.FC<CollectionIndexRailProps> = ({
                     {category.subCategories.length} varieties
                   </span>
                   <ArrowUpRight
-                    className="h-5 w-5 text-stone-400 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber-500 dark:text-stone-500"
+                    className="h-5 w-5 text-stone-400 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent dark:text-stone-500"
                     aria-hidden="true"
                   />
                 </span>
@@ -201,8 +201,8 @@ export const CollectionIndexRail: React.FC<CollectionIndexRailProps> = ({
         onClick={onOpenStory}
         className={cn(
           'group inline-flex items-center gap-3 rounded-full border border-stone-300 px-7 py-4 text-stone-900 transition-colors',
-          'hover:border-amber-500 hover:text-amber-600 dark:border-stone-700 dark:text-stone-100 dark:hover:border-amber-400 dark:hover:text-amber-400',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+          'hover:border-accent hover:text-accent-dark dark:border-stone-700 dark:text-stone-100 dark:hover:border-accent-hover dark:hover:text-accent-hover',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
           DESIGN_TOKENS.typography.button
         )}
       >

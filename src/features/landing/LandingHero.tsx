@@ -108,7 +108,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               <span className={DESIGN_TOKENS.typography.eyebrow}>Currently featured</span>
               <h2 id="featured-heading" className={DESIGN_TOKENS.typography.sectionTitle}>
                 <span className="text-stone-900 dark:text-stone-100">Three pours worth</span>{' '}
-                <span className="font-semibold text-amber-500">lingering over</span>
+                <span className="font-semibold text-accent">lingering over</span>
               </h2>
             </div>
 

@@ -38,6 +38,12 @@ export interface StoredProduct {
   /** Scent notes, rendered as chips, e.g. `['Vanilla', 'Cedarwood']`. */
   fragrance: string[];
   /**
+   * Festival tag for products under `exclusive-seasonal-releases`.
+   * When a festival is active, only products with a matching tag are shown.
+   * Other varieties ignore this field.
+   */
+  festivalTag?: string;
+  /**
    * Cover image, **filename only**, e.g. `amber-glow.jpg`.
    *
    * The directory is derived as `catalog-images/<categoryId>/` from the key this

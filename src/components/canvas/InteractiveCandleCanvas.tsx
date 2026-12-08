@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import type { CandleVessel, CandleVisual } from '../../types/category';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useDeviceCapability } from '../../hooks/useDeviceCapability';
 import { cn } from '../../lib/utils';
 import { CandleFlame } from './CandleFlame';
 
@@ -188,6 +189,8 @@ export const InteractiveCandleCanvas: React.FC<InteractiveCandleCanvasProps> = (
   const resolved = visual ?? FALLBACK_VISUAL;
   const geometry = VESSEL_GEOMETRY[resolved.vessel];
   const prefersReducedMotion = useReducedMotion();
+  const deviceTier = useDeviceCapability();
+  const skipRotation = prefersReducedMotion || deviceTier === 'low';
 
   /*
    * Ambient rotation, done as surface motion rather than as `rotateY` on the
@@ -228,7 +231,7 @@ export const InteractiveCandleCanvas: React.FC<InteractiveCandleCanvasProps> = (
       // They must be placed, not skipped: bands and label render `opacity-0` so
       // the loop can position them before their first paint, so an early return
       // would leave the product unnamed and the surface flat.
-      if (prefersReducedMotion) {
+      if (skipRotation) {
         bands.forEach((band, index) =>
           place(
             band,
@@ -274,7 +277,7 @@ export const InteractiveCandleCanvas: React.FC<InteractiveCandleCanvasProps> = (
         },
       });
     },
-    { scope: containerRef, dependencies: [prefersReducedMotion, resolved.vessel] }
+    { scope: containerRef, dependencies: [skipRotation, resolved.vessel] }
   );
 
   useEffect(() => {
@@ -457,9 +460,9 @@ export const InteractiveCandleCanvas: React.FC<InteractiveCandleCanvasProps> = (
             {resolved.vessel !== 'urli' && resolved.vessel !== 'sculpture' && (
               <div
                 ref={labelRef}
-                className="absolute left-[19%] top-1/3 z-10 w-[62%] rounded-lg border border-amber-500/30 bg-stone-950/80 p-2.5 text-center opacity-0 shadow-inner backdrop-blur-md"
+                className="absolute left-[19%] top-1/3 z-10 w-[62%] rounded-lg border border-accent/30 bg-stone-950/80 p-2.5 text-center opacity-0 shadow-inner backdrop-blur-md"
               >
-                <span className="block truncate text-[10px] font-semibold uppercase tracking-widest text-amber-400">
+                <span className="block truncate text-[10px] font-semibold uppercase tracking-widest text-accent-hover">
                   {label}
                 </span>
                 <span className="block truncate text-[9px] font-light italic text-stone-300">

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Minus, Plus, Send, ShoppingBag, X } from 'lucide-react';
 import type { CatalogProduct } from '../../types/catalog';
-import { formatPrice } from '../../lib/formatPrice';
+import { getEffectivePrice } from '../../lib/pricing';
+import { PriceDisplay } from '../../components/ui/PriceDisplay';
 import { resolveProductAction, type ProductActionContext } from '../../lib/productActions';
 import { cn } from '../../lib/utils';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
@@ -39,9 +40,9 @@ const ProductGallery: React.FC<{ name: string; urls: string[] }> = ({ name, urls
                 aria-label={`Show photo ${index + 1}`}
                 className={cn(
                   'block h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
                   index === active
-                    ? 'border-amber-500'
+                    ? 'border-accent'
                     : 'border-transparent hover:border-stone-300 dark:hover:border-stone-700'
                 )}
               >
@@ -82,7 +83,7 @@ const CartSection: React.FC<{
 
   const stepperBtnClass =
     'grid h-9 w-9 place-items-center rounded-full text-stone-600 transition-colors ' +
-    'hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ' +
+    'hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ' +
     'dark:text-stone-400 dark:hover:text-stone-100';
 
   return (
@@ -112,9 +113,9 @@ const CartSection: React.FC<{
         onClick={handleAddToCart}
         className={cn(
           'flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-stone-300 px-4 py-2.5 text-stone-900 transition-colors',
-          'hover:border-amber-500 hover:text-amber-600',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50',
-          'dark:border-stone-700 dark:text-stone-100 dark:hover:border-amber-500 dark:hover:text-amber-400 dark:focus-visible:ring-offset-stone-950',
+          'hover:border-accent hover:text-accent-dark',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50',
+          'dark:border-stone-700 dark:text-stone-100 dark:hover:border-accent dark:hover:text-accent-hover dark:focus-visible:ring-offset-stone-950',
           DESIGN_TOKENS.typography.button
         )}
       >
@@ -258,16 +259,14 @@ export const ProductDialog: React.FC<ProductDialogProps> = ({ product, context, 
                 data-dialog-close
                 onClick={onClose}
                 aria-label="Close"
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-300 text-stone-600 transition-colors hover:border-amber-500 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:border-stone-700 dark:text-stone-400"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-300 text-stone-600 transition-colors hover:border-accent hover:text-accent-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-stone-700 dark:text-stone-400"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <span className="text-3xl font-light tabular-nums">
-                {formatPrice(product.priceInr)}
-              </span>
+              <PriceDisplay {...getEffectivePrice(product)} size="lg" />
               <span className="text-xs font-light uppercase tracking-wider tabular-nums text-stone-500 dark:text-stone-400">
                 {product.sku}
               </span>
@@ -308,8 +307,8 @@ export const ProductDialog: React.FC<ProductDialogProps> = ({ product, context, 
                   rel="noreferrer"
                   aria-label={`${intent.label} ${product.name}, ${product.sku}`}
                   className={cn(
-                    'inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber-500 px-6 py-3.5 text-stone-950 transition-colors hover:bg-amber-400',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+                    'inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-stone-950 transition-colors hover:bg-accent-hover',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
                     DESIGN_TOKENS.typography.button
                   )}
                 >
@@ -321,7 +320,7 @@ export const ProductDialog: React.FC<ProductDialogProps> = ({ product, context, 
                   type="button"
                   onClick={intent.run}
                   className={cn(
-                    'inline-flex w-full items-center justify-center gap-2 rounded-full bg-amber-500 px-6 py-3.5 text-stone-950 transition-colors hover:bg-amber-400',
+                    'inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-stone-950 transition-colors hover:bg-accent-hover',
                     DESIGN_TOKENS.typography.button
                   )}
                 >

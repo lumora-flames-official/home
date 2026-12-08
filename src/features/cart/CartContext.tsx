@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CatalogProduct } from '../../types/catalog';
 import type { CartItem, PersistedCartItem } from '../../types/cart';
 import { getProductBySku } from '../../data/catalog';
+import { getEffectivePrice } from '../../lib/pricing';
 import { CartContext } from './cartState';
 
 const STORAGE_KEY = 'lumora-cart';
@@ -109,7 +110,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const close = useCallback(() => setIsOpen(false), []);
 
   const totalCount = items.reduce((sum, i) => sum + i.quantity, 0);
-  const totalPrice = items.reduce((sum, i) => sum + i.product.priceInr * i.quantity, 0);
+  const totalPrice = items.reduce(
+    (sum, i) => sum + getEffectivePrice(i.product).final * i.quantity,
+    0
+  );
 
   const value = useMemo(
     () => ({

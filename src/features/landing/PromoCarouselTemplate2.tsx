@@ -139,7 +139,7 @@ export const PromoCarouselTemplate2: React.FC<PromoCarouselTemplate2Props> = ({
           <span
             className={cn(
               'band-word inline-block',
-              accent && 'font-light italic text-amber-500 dark:text-amber-400'
+              accent && 'font-light italic text-accent dark:text-accent-hover'
             )}
           >
             {word}
@@ -166,8 +166,8 @@ export const PromoCarouselTemplate2: React.FC<PromoCarouselTemplate2Props> = ({
         onClick={() => onNavigateCollection(slide.targetCollectionId)}
         className={cn(
           'band-cta group inline-flex items-center gap-3 rounded-full border border-stone-300 px-6 py-3.5 text-stone-900 transition-colors',
-          'hover:border-amber-500 hover:text-amber-600 dark:border-stone-700 dark:text-stone-100 dark:hover:border-amber-400 dark:hover:text-amber-400',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
+          'hover:border-accent hover:text-accent-dark dark:border-stone-700 dark:text-stone-100 dark:hover:border-accent-hover dark:hover:text-accent-hover',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
           DESIGN_TOKENS.typography.button
         )}
       >
@@ -243,14 +243,14 @@ export const PromoCarouselTemplate2: React.FC<PromoCarouselTemplate2Props> = ({
                 activeIdxRef.current = index;
                 setActiveIdx(index);
               }}
-              className="group flex h-11 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-full px-0.5"
+              className="group flex h-11 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full px-0.5"
             >
               <span
                 className={cn(
                   'h-1.5 rounded-full transition-all duration-500',
                   index === activeIdx
-                    ? 'w-12 bg-amber-500'
-                    : 'w-5 bg-stone-300 group-hover:bg-amber-500/50 dark:bg-stone-700'
+                    ? 'w-12 bg-accent'
+                    : 'w-5 bg-stone-300 group-hover:bg-accent/50 dark:bg-stone-700'
                 )}
               />
             </button>

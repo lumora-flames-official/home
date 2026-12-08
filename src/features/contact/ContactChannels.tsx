@@ -21,6 +21,7 @@ import {
   whatsappLink,
 } from '../../data/contact';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useFestival } from '../../context';
 import { cn } from '../../lib/utils';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
 import { revealUp, settleInstantly } from '../../lib/animations';
@@ -44,7 +45,7 @@ interface ContactRouteState {
  * getting it wrong on one card is invisible until somebody tabs to it.
  */
 const FOCUS_RING = cn(
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500',
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
   'focus-visible:ring-offset-4 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950'
 );
 
@@ -75,6 +76,7 @@ const STUDIO_ROWS = [
 export const ContactChannels: React.FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
+  const { isActive: isFestival } = useFestival();
 
   // `state` is typed loosely by react-router; narrow it once, here.
   const { state } = useLocation() as { state: ContactRouteState | null };
@@ -152,8 +154,10 @@ export const ContactChannels: React.FC = () => {
           target="_blank"
           rel="noreferrer"
           className={cn(
-            'group flex flex-col gap-8 rounded-3xl bg-amber-500 p-7 text-stone-950 shadow-lg',
-            'transition-colors hover:bg-amber-400',
+            'group flex flex-col gap-8 rounded-3xl p-7 shadow-lg transition-colors',
+            isFestival
+              ? 'border border-green-700 text-green-700 dark:text-green-500 dark:border-green-600 hover:border-amber-500 hover:text-amber-500 dark:hover:border-amber-400 dark:hover:text-amber-400'
+              : 'bg-accent text-stone-950 hover:bg-accent-hover',
             FOCUS_RING
           )}
         >
@@ -169,7 +173,12 @@ export const ContactChannels: React.FC = () => {
 
           <span className="flex-1 space-y-1.5">
             <span className="block text-xl font-light tracking-tight">Message the studio</span>
-            <span className="block text-xs font-light leading-relaxed text-stone-950/70">
+            <span
+              className={cn(
+                'block text-xs font-light leading-relaxed',
+                isFestival ? 'text-stone-500 dark:text-stone-400' : 'text-stone-950/70'
+              )}
+            >
               Fastest reply, and the brief arrives pre-typed.
             </span>
           </span>
@@ -186,8 +195,8 @@ export const ContactChannels: React.FC = () => {
           rel="noreferrer"
           className={cn(
             'group flex flex-col gap-8 rounded-3xl border p-7 transition-colors',
-            'border-stone-300 text-stone-800 hover:border-amber-500 hover:text-amber-600',
-            'dark:border-stone-700 dark:text-stone-200 dark:hover:border-amber-400 dark:hover:text-amber-400',
+            'border-stone-300 text-stone-800 hover:border-accent hover:text-accent-dark',
+            'dark:border-stone-700 dark:text-stone-200 dark:hover:border-accent-hover dark:hover:text-accent-hover',
             FOCUS_RING
           )}
         >
@@ -259,7 +268,7 @@ export const ContactChannels: React.FC = () => {
             {studioRows.map(({ icon: Icon, label, value }) => (
               <div key={label} className="flex items-start gap-3">
                 <Icon
-                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-accent-dark dark:text-accent-hover"
                   aria-hidden="true"
                 />
                 <div className="space-y-1">

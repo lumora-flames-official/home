@@ -48,7 +48,7 @@ So verification is still manual — see [`docs/architecture.md#verifying-a-chang
 ## Hard rules
 
 - **Animation is GSAP**, always inside `useGSAP(() => {...}, { scope: ref, dependencies: [...] })`. Never `useEffect` + raw gsap. Never add framer-motion or another animation library.
-- **Amber (`amber-500`/`amber-400`) is the only accent colour**, over a `stone-50`/`stone-950` base. Don't introduce a second accent hue.
+- **Accent colours run through CSS custom properties.** The default accent is amber (`--color-accent` etc. in `src/index.css`). During a festival, the accent changes to match the festival's palette via a `.festival-<id>` class on `<html>`. Never hardcode `amber-500` etc. — use `text-accent`, `bg-accent`, `border-accent` and their variants (`accent-hover`, `accent-dark`, `accent-light`, `accent-secondary`). To activate a festival, set `ACTIVE_FESTIVAL_ID` in `src/data/festivals.ts`. For a standalone sale without a theme change, set `STANDALONE_SALE` in `src/data/saleConfig.ts`.
 - **Use `DESIGN_TOKENS`** (`src/theme/designSystem.ts`) for layout, typography, and glass surfaces. Add a token instead of duplicating a class string a fourth time.
 - **Every colour utility needs its `dark:` counterpart.** Dark mode is class-based via `ThemeProvider`; read it with `useTheme()`, never from `localStorage` or the DOM.
 - **Named exports** for components, with JSDoc on the component and its props.
