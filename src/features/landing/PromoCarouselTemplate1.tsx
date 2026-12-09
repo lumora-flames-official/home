@@ -7,6 +7,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { cn } from '../../lib/utils';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
 import { EASE } from '../../lib/animations';
+import { useFestival } from '../../context';
 import { ResponsiveImage } from '../../components/ui/ResponsiveImage';
 
 /** Props for {@link PromotionalCarouselTemplate1}. */
@@ -52,7 +53,7 @@ export const PromotionalCarouselTemplate1: React.FC<PromotionalCarouselTemplate1
   const [isPlaying, setIsPlaying] = useState(true);
   /** Transient pause from hover or focus — separate so it can't overwrite the above. */
   const [isEngaged, setIsEngaged] = useState(false);
-
+  const { isActive: isFestival } = useFestival();
   const containerRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -190,7 +191,7 @@ export const PromotionalCarouselTemplate1: React.FC<PromotionalCarouselTemplate1
         className="carousel-bg absolute inset-0 h-full w-full object-cover"
       />
 
-      <div className={cn('absolute inset-0', DESIGN_TOKENS.overlay.scrimBottom)} />
+      <div className={cn('absolute inset-0', DESIGN_TOKENS.overlay.scrimBottom_light)} />
 
       <div className="relative z-10 max-w-3xl space-y-5 sm:space-y-6">
         {/*
@@ -203,7 +204,11 @@ export const PromotionalCarouselTemplate1: React.FC<PromotionalCarouselTemplate1
             <Flame className="h-3.5 w-3.5 text-accent-hover" /> {slide.tagline}
           </span>
 
-          <h2 className="carousel-title text-3xl font-light leading-tight tracking-tight text-white sm:text-6xl lg:text-7xl">
+          <h2
+            className={cn(
+              'carousel-title text-3xl font-light leading-tight tracking-tight text-white sm:text-6xl lg:text-7xl'
+            )}
+          >
             {slide.title}{' '}
             <span className="font-semibold italic text-accent-hover">{slide.highlightText}</span>
           </h2>
@@ -218,7 +223,8 @@ export const PromotionalCarouselTemplate1: React.FC<PromotionalCarouselTemplate1
             type="button"
             onClick={() => onNavigateCollection(slide.targetCollectionId)}
             className={cn(
-              'flex items-center gap-3 rounded-full bg-accent px-6 py-4 text-stone-950 shadow-lg transition-all duration-300 hover:bg-accent-hover active:scale-95 sm:px-8',
+              isFestival ? 'border border-accent text-stone-200' : 'bg-accent text-stone-950',
+              'flex items-center gap-3 rounded-full px-6 py-4 shadow-lg transition-all duration-300 hover:bg-accent-hover active:scale-95 sm:px-8',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-light focus-visible:ring-offset-2 focus-visible:ring-offset-stone-950',
               DESIGN_TOKENS.typography.button
             )}

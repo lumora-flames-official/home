@@ -11,6 +11,7 @@ import { cn } from '../../lib/utils';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
 import { EASE, DURATION, settleInstantly } from '../../lib/animations';
 import { ResponsiveImage } from '../../components/ui/ResponsiveImage';
+import { useFestival } from '../../context';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -88,6 +89,7 @@ export const AboutStory: React.FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
+  const { isActive: isFestival } = useFestival();
 
   useGSAP(
     () => {
@@ -173,7 +175,10 @@ export const AboutStory: React.FC = () => {
         </span>
 
         <h1
-          className={cn(DESIGN_TOKENS.typography.heroTitle, 'text-stone-900 dark:text-green-700')}
+          className={cn(
+            DESIGN_TOKENS.typography.heroTitle,
+            isFestival ? 'text-accent-secondary' : 'text-stone-900 dark:text-stone-200'
+          )}
         >
           We started with <span className="font-light italic text-accent">one</span> stubborn
           candle.

@@ -46,6 +46,9 @@ export const DESIGN_TOKENS = {
   overlay: {
     /** Bottom-up scrim. Required under any text sitting over photography. */
     scrimBottom: 'bg-gradient-to-t from-stone-950 via-stone-950/55 to-transparent',
+    /** Bottom-up light color scrim. Required under any text sitting over photography. */
+    scrimBottom_light:
+      'bg-gradient-to-t from-stone-950 via via-stone-900/40 via-stone-900/70 to-transparent',
     /** Left-to-right scrim for side-by-side editorial layouts. */
     scrimSide: 'bg-gradient-to-r from-stone-950/90 via-stone-950/40 to-transparent',
     /**

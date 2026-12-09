@@ -7,6 +7,7 @@ import { hasVarietyProducts } from '../../data/catalog';
 import { buildVarietyHash } from '../../lib/deepLink';
 import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { cn } from '../../lib/utils';
+import { useFestival } from '../../context';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
 
 /** Props for {@link VarietyStage}. */
@@ -63,6 +64,7 @@ export const VarietyStage: React.FC<VarietyStageProps> = ({
 }) => {
   const stocked = hasVarietyProducts(category.id, variety.id);
   const isDesktop = useIsDesktop();
+  const { isActive: isFestival } = useFestival();
 
   return (
     <div className="grid w-full items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
@@ -128,7 +130,10 @@ export const VarietyStage: React.FC<VarietyStageProps> = ({
           <Link
             to={{ pathname: '/catalog', hash: buildVarietyHash(category.id, variety.id) }}
             className={cn(
-              'group mt-2 inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-3.5 text-stone-950 shadow-lg transition-colors hover:bg-accent-hover',
+              isFestival
+                ? 'border border-accent text-stone-950 dark:text-stone-200'
+                : 'bg-accent text-stone-950',
+              'group mt-2 inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 shadow-lg transition-colors hover:bg-accent-hover',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
               DESIGN_TOKENS.typography.button
             )}

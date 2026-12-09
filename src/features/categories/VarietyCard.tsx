@@ -76,7 +76,7 @@ export const VarietyCard: React.FC<VarietyCardProps> = ({ category, variety, ind
         <Link
           to={{ pathname: '/catalog', hash: buildVarietyHash(category.id, variety.id) }}
           className={cn(
-            'mt-4 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-stone-950 transition-colors hover:bg-accent-hover',
+            'mt-4 inline-flex items-center bg-accent gap-2 rounded-full px-5 py-2.5 text-stone-950 transition-colors',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-stone-900',
             DESIGN_TOKENS.typography.button
           )}
