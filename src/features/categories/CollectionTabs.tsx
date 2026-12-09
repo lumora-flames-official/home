@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { CANDLE_CATEGORIES } from '../../data/categories';
 import { cn } from '../../lib/utils';
+import { useFestival } from '../../context';
 
 /** Props for {@link CollectionTabs}. */
 export interface CollectionTabsProps {
@@ -32,7 +33,7 @@ export interface CollectionTabsProps {
  */
 export const CollectionTabs: React.FC<CollectionTabsProps> = ({ activeCategoryId, onSelect }) => {
   const railRef = useRef<HTMLDivElement>(null);
-
+  const { isActive: isFestival } = useFestival();
   /*
    * Keeps the active tab visible in the horizontal rail.
    *
@@ -71,7 +72,9 @@ export const CollectionTabs: React.FC<CollectionTabsProps> = ({ activeCategoryId
                 'shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950',
                 isActive
-                  ? 'bg-accent text-stone-950'
+                  ? isFestival
+                    ? 'bg-accent-secondary text-stone-950'
+                    : 'bg-accent text-stone-950'
                   : 'text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
               )}
             >

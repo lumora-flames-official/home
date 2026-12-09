@@ -7,6 +7,7 @@ import { PriceDisplay } from '../../components/ui/PriceDisplay';
 import { cn } from '../../lib/utils';
 import { DESIGN_TOKENS } from '../../theme/designSystem';
 import { useCart } from '../cart/useCart';
+import { useFestival } from '../../context';
 
 /** Props for {@link ProductCard}. */
 export interface ProductCardProps {
@@ -72,6 +73,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const { addItem, items, open: openCart } = useCart();
   const inCart = items.some((i) => i.product.sku === product.sku);
   const extraShots = product.imageUrls.length - 1;
+  const { isActive: isFestival } = useFestival();
 
   return (
     <div
@@ -159,7 +161,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               aria-label={`Commission ${product.name} — opens WhatsApp`}
               onClick={(e) => e.stopPropagation()}
               className={cn(
-                'grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-stone-950 transition-colors hover:bg-accent-hover',
+                isFestival
+                  ? 'bg-accent-secondary hover:bg-accent-secondary-hover'
+                  : 'bg-accent hover:bg-accent-hover',
+                'grid h-8 w-8 shrink-0 place-items-center rounded-full text-stone-950 transition-colors',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50 dark:focus-visible:ring-offset-stone-950'
               )}
             >

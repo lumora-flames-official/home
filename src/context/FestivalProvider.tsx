@@ -8,9 +8,6 @@ export const FestivalProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const cssClass = ACTIVE_FESTIVAL?.cssClass;
     if (!cssClass) return;
     document.documentElement.classList.add(cssClass);
-    if (ACTIVE_FESTIVAL?.forceDark) {
-      document.documentElement.classList.add('dark');
-    }
     return () => {
       document.documentElement.classList.remove(cssClass);
     };

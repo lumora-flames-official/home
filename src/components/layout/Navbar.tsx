@@ -400,21 +400,19 @@ export const Navbar: React.FC = () => {
             )}
           </button>
 
-          {!festival?.forceDark && (
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'Switch to daylight mode' : 'Switch to candle mode'}
-              title={isDark ? 'Daylight' : 'Candle Mode'}
-              className={ICON_BUTTON_CLASS}
-            >
-              {isDark ? (
-                <Sun className="w-4 h-4 text-accent-hover" />
-              ) : (
-                <Moon className="w-4 h-4 text-stone-700" />
-              )}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to daylight mode' : 'Switch to candle mode'}
+            title={isDark ? 'Daylight' : 'Candle Mode'}
+            className={ICON_BUTTON_CLASS}
+          >
+            {isDark ? (
+              <Sun className="w-4 h-4 text-accent-hover" />
+            ) : (
+              <Moon className="w-4 h-4 text-stone-700" />
+            )}
+          </button>
 
           <button
             ref={menuButtonRef}

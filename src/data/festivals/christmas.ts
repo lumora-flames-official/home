@@ -5,7 +5,6 @@ export const christmasConfig: FestivalConfig = {
   id: 'christmas',
   name: 'Christmas',
   cssClass: 'festival-christmas',
-  forceDark: true,
   navbar: {
     decoration: { component: 'santa-cap', position: 'wordmark-trailing' },
   },
